@@ -1,0 +1,61 @@
+# NetVision - Prometheus configuration for the GNS3 lab
+# Drop-in replacement for prometheus/prometheus.yml once the two-branch lab is up.
+#
+# The lab devices answer SNMP v2c with community "public" on the management
+# network 192.168.56.0/24. Each target carries an "instance" label equal to the
+# device's IP inside the NetVision inventory, so the console shows the live
+# RX/TX of every device it already knows by name.
+
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+
+  # ---- Real lab devices via snmp_exporter (module if_mib, auth public_v2) ----
+  - job_name: 'snmp'
+    metrics_path: /snmp
+    params:
+      auth: [public_v2]
+      module: [if_mib]
+    static_configs:
+      - targets: ['192.168.56.11']
+        labels: {instance: '10.10.0.254'}   # FW-EDGE-01
+      - targets: ['192.168.56.12']
+        labels: {instance: '10.10.0.1'}     # CORE-RTR-01
+      - targets: ['192.168.56.13']
+        labels: {instance: '10.10.0.2'}     # DIST-RTR-02
+      - targets: ['192.168.56.14']
+        labels: {instance: '10.10.1.1'}     # CORE-SW-01
+      - targets: ['192.168.56.15']
+        labels: {instance: '10.10.1.2'}     # DIST-SW-02
+      - targets: ['192.168.56.16']
+        labels: {instance: '10.20.0.10'}    # SRV-DC-01
+      - targets: ['192.168.56.17']
+        labels: {instance: '10.20.0.20'}    # SRV-WEB-01
+      - targets: ['192.168.56.18']
+        labels: {instance: '10.20.0.30'}    # SRV-DB-01
+      - targets: ['192.168.56.19']
+        labels: {instance: '10.20.0.40'}    # SRV-BACKUP-01
+      - targets: ['192.168.56.20']
+        labels: {instance: '10.40.0.1'}     # EDGE-RTR-03 (branch 2)
+      - targets: ['192.168.56.21']
+        labels: {instance: '10.50.0.2'}     # ACCESS-SW-05
+      - targets: ['192.168.56.22']
+        labels: {instance: '10.50.1.10'}    # AP-FLOOR2-01
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - target_label: __address__
+        replacement: snmp_exporter:9116
+
+  # ---- Demo mode: the simulated switch (leave it, it is ignored once the lab reports) ----
+  - job_name: 'snmp-demo'
+    honor_labels: true
+    static_configs:
+      - targets: ['simulator:9100']
+
+  # ---- NetVision ML service: anomaly scores and forecasts ----
+  - job_name: 'netvision-ml'
+    static_configs:
+      - targets: ['ml:8000']
