@@ -21,8 +21,9 @@
   <nav class="nav" id="nav"></nav>
   <div class="datasource">
     <div class="ds-head"><span>DATA SOURCE</span><span id="ds-mode"></span></div>
-    The console prefers live collector samples. When none arrive for 5 minutes it falls back to a
-    clearly-labelled simulation — values are marked as demo.
+    The console prefers live collector samples. With none, it replays real recorded data
+    (REAL DATASET: NAB / AWS CloudWatch CPU and network-in). Memory, latency, packet loss and TX
+    are not in that dataset and read 0.
   </div>
   <div class="user-chip" id="user-chip" title="Log out">
     <div class="avatar" id="u-avatar"></div>

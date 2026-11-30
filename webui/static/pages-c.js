@@ -44,8 +44,8 @@
     },
     async refresh() {
       const d = await api("/api/alerts");
-      el("al-mode").className = "pill " + (d.mode === "live" ? "live" : "demo");
-      el("al-mode").textContent = d.mode === "live" ? "LIVE DATA" : "DEMO DATA";
+      el("al-mode").className = "pill " + MODEI(d.mode).cls;
+      el("al-mode").textContent = MODEI(d.mode).data;
       el("al-stats").innerHTML = `
         <span style="font-size:11px;color:var(--muted)">UNRESOLVED<br><b style="color:var(--amber);font-size:16px">${d.unresolved}</b></span>
         <span style="font-size:11px;color:var(--muted)">CRITICAL<br><b style="color:var(--red);font-size:16px">${d.critical}</b></span>
@@ -147,7 +147,7 @@
             <h2 style="margin-top:8px">${d.tab[0].toUpperCase() + d.tab.slice(1)} report</h2>
             <div class="p-meta">Generated ${d.generated} · window ${d.window}</div></div>
           <div style="text-align:right;font-size:11px;color:#8a6d1d">
-            <b>DATA SOURCE: ${d.mode === "live" ? "LIVE COLLECTOR" : "DEMO SIMULATION"}</b><br>
+            <b>DATA SOURCE: ${MODEI(d.mode).src}</b><br>
             ${d.samples} samples · 1 min interval<br>Operator: ${esc(S.user.username)}@netvision.local</div>
         </div>
         <div class="p-stats">
@@ -296,14 +296,16 @@
       el("st-mode").innerHTML = modePill(d.mode);
       el("st-source").innerHTML = `
         <div class="kpi"><div class="k-label">MODE</div>
-          <div class="k-value">${d.mode === "live" ? "Live collector" : "Demo simulation"}</div></div>
+          <div class="k-value">${MODEI(d.mode).name}</div></div>
         <div class="kpi"><div class="k-label">LAST COLLECTOR SAMPLE</div>
           <div class="k-value" style="font-size:12px">${d.last_sample}</div></div>
         <div class="kpi"><div class="k-label">SAMPLE INTERVAL</div>
           <div class="k-value" style="font-size:12px">${d.sample_interval}</div></div>
         <div class="kpi"><div class="k-label">DEVICES MONITORED</div>
           <div class="k-value">${d.devices_monitored}</div></div>`;
-      el("st-note").textContent = d.mode === "live"
+      el("st-note").textContent = d.mode === "dataset"
+        ? "No live collector sample has arrived, so the console replays REAL recorded data: public NAB series (real AWS CloudWatch EC2 CPU utilization and network-in) assigned to the inventory devices with different start offsets. This is recorded data, not live. Not in the dataset, so not shown: " + (d.unavailable || []).join(", ") + ". Network-in keeps its real shape but is scaled linearly so each series' recorded peak equals 600 Mbps (raw EC2 values are only ~0.1 Mbps); utilization is RX as a share of that peak. CPU is unscaled. Live SNMP samples from the GNS3 lab replace it automatically."
+        : d.mode === "live"
         ? "Live collector samples are arriving, so the console is showing real telemetry from your SNMP devices (GNS3 lab or physical gear)."
         : "No collector sample has arrived in the last five minutes, so the console is showing a clearly-labelled simulation. The moment real samples arrive, the demo stream stops being displayed.";
       el("st-rules").innerHTML = d.rules.map(r => `

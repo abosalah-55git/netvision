@@ -56,10 +56,18 @@ async function api(path) {
   return r.json();
 }
 
+const MODES = {
+  live:    { cls: "live", pill: "LIVE", data: "LIVE DATA", stream: "LIVE STREAM", word: "live",
+             samples: "Live samples", src: "LIVE COLLECTOR", name: "Live collector" },
+  dataset: { cls: "demo", pill: "REAL DATASET", data: "REAL DATASET", stream: "REAL DATASET REPLAY", word: "recorded",
+             samples: "Replayed real samples", src: "REAL DATASET (NAB, AWS CloudWatch)", name: "Real recorded dataset" },
+  demo:    { cls: "demo", pill: "DEMO MODE", data: "DEMO DATA", stream: "DEMO STREAM", word: "demo",
+             samples: "Simulated samples", src: "DEMO SIMULATION", name: "Demo simulation" },
+};
+function MODEI(m) { return MODES[m] || MODES.demo; }
 function modePill(mode) {
-  return mode === "live"
-    ? '<span class="demo-pill live"><span class="dot"></span>LIVE</span>'
-    : '<span class="demo-pill"><span class="dot"></span>DEMO MODE</span>';
+  const m = MODEI(mode);
+  return `<span class="demo-pill ${mode === "live" ? "live" : ""}"><span class="dot"></span>${m.pill}</span>`;
 }
 
 /* ---------- shell ---------- */

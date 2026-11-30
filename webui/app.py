@@ -30,7 +30,8 @@ from fastapi.responses import (FileResponse, JSONResponse, RedirectResponse,
                                PlainTextResponse)
 from fastapi.staticfiles import StaticFiles
 
-from simulator import Engine, FLEET, LINKS, RULES, TICK_SECONDS
+from simulator import (Engine, FLEET, LINKS, RULES, SOURCE, TICK_SECONDS,
+                       UNAVAIL)
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 SECRET = os.getenv("NV_SECRET", "netvision-console-secret")
@@ -125,6 +126,9 @@ def bridge_loop():
             'sum by (instance) (rate(ifHCOutOctets[2m])) * 8')
         an = prometheus_scalar('netvision_anomaly_detected')
         fc = prometheus_scalar('netvision_forecast_bps')
+        # the bundled demo-switch is a smoke-test target, not lab telemetry:
+        # it never flips the console to LIVE or overrides recorded data
+        rx_rows = [r for r in (rx_rows or []) if r[0] != "demo-switch"]
         with engine.lock:
             if rx_rows:
                 tx_map = {inst: v for inst, v in (tx_rows or [])}
@@ -147,7 +151,7 @@ def bridge_loop():
                 stale = (engine.live["last_sample"] is None
                          or time.time() - engine.live["last_sample"] > 300)
                 if stale:
-                    engine.live["mode"] = "demo"
+                    engine.live["mode"] = SOURCE
         time.sleep(15)
 
 
@@ -482,6 +486,7 @@ async def api_settings(request: Request):
         last = engine.live["last_sample"]
         return dict(
             mode=engine.live["mode"],
+            unavailable=sorted(UNAVAIL),
             last_sample=(time.strftime("%-I:%M:%S %p", time.localtime(last))
                          if last else "none received"),
             sample_interval="1 minute per stored sample",

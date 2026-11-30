@@ -62,8 +62,8 @@
     },
     async refresh() {
       const d = await api("/api/predictive?horizon=" + S.horizon);
-      el("pd-mode").className = "pill " + (d.mode === "live" ? "live" : "demo");
-      el("pd-mode").textContent = d.mode === "live" ? "LIVE DATA" : "DEMO DATA";
+      el("pd-mode").className = "pill " + MODEI(d.mode).cls;
+      el("pd-mode").textContent = MODEI(d.mode).data;
       el("pd-kpis").innerHTML = `
         <div class="kpi"><div class="k-label">GROWTH RATE</div>
           <div class="k-value" style="color:var(--amber)">${d.growth_mbps_h >= 0 ? "+" : ""}${d.growth_mbps_h} <span style="font-size:11px">Mbps/h</span></div></div>
@@ -176,8 +176,8 @@
     },
     async refresh() {
       this.data = await api("/api/anomalies");
-      el("an-mode").className = "pill " + (this.data.mode === "live" ? "live" : "demo");
-      el("an-mode").textContent = this.data.mode === "live" ? "LIVE DATA" : "DEMO DATA";
+      el("an-mode").className = "pill " + MODEI(this.data.mode).cls;
+      el("an-mode").textContent = MODEI(this.data.mode).data;
       el("an-stats").innerHTML = `
         <span class="kpi" style="border:0;background:transparent"><span class="k-label">SIGNALS</span>
           <div class="k-value cyan">${this.data.signals.length}</div></span>
@@ -263,8 +263,8 @@
     },
     async refresh() {
       this.data = await api("/api/rca");
-      el("rca-mode").className = "pill " + (this.data.mode === "live" ? "live" : "demo");
-      el("rca-mode").textContent = this.data.mode === "live" ? "LIVE DATA" : "DEMO DATA";
+      el("rca-mode").className = "pill " + MODEI(this.data.mode).cls;
+      el("rca-mode").textContent = MODEI(this.data.mode).data;
       el("rca-count").textContent = `${this.data.incidents.length} INCIDENTS ANALYSED`;
       this.drawList(); this.drawDetail();
     },

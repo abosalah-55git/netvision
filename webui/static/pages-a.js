@@ -62,7 +62,7 @@
       el("ov-banner-title").textContent =
         `${d.alerts_crit} critical conditions requiring attention`;
       el("ov-banner-sub").textContent =
-        `${d.mode === "live" ? "live stream" : "demo stream"} · accelerated 1 sample = 1 minute · updated ${d.updated}`;
+        `${MODEI(d.mode).word} stream · accelerated 1 sample = 1 minute · updated ${d.updated}`;
       el("ov-stats").innerHTML = `
         <div class="stat"><div class="s-label">TOTAL DEVICES ${ic("server")}</div>
           <div class="s-value">${d.total}</div><div class="s-sub">${d.total} in inventory</div></div>
@@ -168,7 +168,7 @@
     async refresh() {
       const d = await api("/api/monitoring?points=" + S.points);
       el("mon-strip").innerHTML =
-        `<span class="pill ${d.mode === "live" ? "live" : "demo"}">${d.mode === "live" ? "LIVE STREAM" : "DEMO STREAM"}</span>` +
+        `<span class="pill ${MODEI(d.mode).cls}">${MODEI(d.mode).stream}</span>` +
         d.strip.map(s => `<span><span class="state-dot ${s.util >= 85 ? "critical" : s.util >= 65 ? "warning" : "healthy"}"></span>
           ${s.name} <b>${s.util}%</b> <span style="color:var(--muted)">${fmtMbps(s.rx)}</span></span>`).join("");
       el("mon-kpis").innerHTML = `
@@ -177,7 +177,7 @@
         <div class="stat"><div class="s-label">TOTAL THROUGHPUT</div><div class="s-value" style="color:var(--green)">${(d.rx_now + d.tx_now).toFixed(2)} Gbps</div></div>
         <div class="stat"><div class="s-label">BANDWIDTH UTILIZATION</div><div class="s-value">${d.util_now}%</div></div>`;
       el("mon-sub").textContent =
-        `${d.mode === "live" ? "Live samples" : "Simulated samples"}, 1 sample = 1 min · ${d.rx.length} points`;
+        `${MODEI(d.mode).samples}, 1 sample = 1 min · ${d.rx.length} points`;
       NV.line(el("mon-chart"), [
         { values: d.rx, color: "#2dd4ee", fill: true },
         { values: d.tx, color: "#8b8cf8", fill: true },

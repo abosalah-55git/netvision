@@ -28,10 +28,15 @@ docker compose up -d
 # ML metrics:        http://localhost:8000/metrics
 ```
 
-Open http://localhost:8081 and sign in. The console shows a labelled demo
-simulation until live SNMP samples arrive from a real device (GNS3 lab or
-physical gear); the moment they arrive, the badge flips to LIVE and the
-devices whose IPs match the Prometheus targets carry real RX/TX telemetry.
+Open http://localhost:8081 and sign in. Data source badge, in priority order:
+
+- **LIVE**: real SNMP samples from your devices (GNS3 lab or hardware) via Prometheus.
+- **REAL DATASET** (default until the lab reports): real recorded public data
+  (NAB, AWS CloudWatch EC2 CPU utilization and network-in, see
+  `webui/data/nab/SOURCE.md`) replayed through the console. It is recorded data,
+  not live. Memory, latency, packet loss and TX are not in that dataset and read 0.
+  Network-in is scaled linearly to a 600 Mbps peak; CPU is unscaled.
+- **DEMO MODE**: synthetic simulation, only with `NV_SOURCE=demo`.
 
 ## Real devices (GNS3 lab or hardware)
 

@@ -20,7 +20,9 @@ On top of the samples the engine computes, every tick:
     time-to-threshold estimates)
 """
 
+import csv
 import math
+import os
 import random
 import threading
 import time
@@ -29,6 +31,39 @@ TICK_SECONDS = 2.0          # one simulated minute every 2 seconds
 WINDOW = 180                # samples kept per device (3 simulated hours)
 ANOMALY_Z = 2.8             # warning threshold (Settings: detector config)
 ANOMALY_Z_CRIT = 4.0        # critical threshold
+
+# --------------------------------------------------------------------------
+# REAL DATASET source: recorded public data (NAB, real AWS CloudWatch series)
+# replayed through the same engine. Used when no live collector sample exists.
+# --------------------------------------------------------------------------
+DATA_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "nab")
+
+
+def _read_series(fname):
+    out = []
+    with open(os.path.join(DATA_DIR, fname), newline="") as fh:
+        for row in csv.DictReader(fh):
+            out.append(float(row["value"]))
+    return out
+
+
+def _load_dataset():
+    try:
+        files = sorted(os.listdir(DATA_DIR))
+        cpu = [_read_series(f) for f in files if f.startswith("ec2_cpu_")]
+        net = [_read_series(f) for f in files if f.startswith("ec2_network_in_")]
+        if not cpu or not net:
+            return None
+        return dict(cpu=cpu, net=net, net_peak=[max(n) for n in net])
+    except Exception:
+        return None
+
+
+DATASET = None if os.environ.get("NV_SOURCE", "dataset") == "demo" else _load_dataset()
+NET_PEAK_MBPS = 600.0
+SOURCE = "dataset" if DATASET else "demo"
+# Metrics the recorded dataset does not contain (never invented)
+UNAVAIL = {"mem", "lat", "loss", "tx"} if SOURCE == "dataset" else set()
 
 # --------------------------------------------------------------------------
 # Fleet inventory (demo lab: head office + branch + data centre)
@@ -113,11 +148,37 @@ class Device:
         self.meta = meta
         self.id = meta["id"]
         self.samples = []           # list of dicts, oldest first
-        self.offline = bool(meta.get("offline"))
+        self.offline = bool(meta.get("offline")) and SOURCE != "dataset"
         self.rng = random.Random(hash(self.id) & 0xFFFF)
+
+    def _tick_dataset(self, i):
+        """Replay real recorded samples. Device k reads CPU series k mod 5 and
+        network series k mod 2, each started at a different offset so devices
+        do not move in lockstep. Utilization = RX as a share of that series'
+        observed peak (scaled to NET_PEAK_MBPS). Memory/latency/loss/TX are not in the dataset: 0.0."""
+        k = sum(ord(c) for c in self.id)
+        cpus, nets = DATASET["cpu"], DATASET["net"]
+        cs = cpus[k % len(cpus)]
+        ni = k % len(nets)
+        ns = nets[ni]
+        ci = (i + k * 397) % len(cs)
+        nj = (i + k * 211) % len(ns)
+        cpu = cs[ci]
+        # real shape, lab-link magnitude: each series is scaled linearly so its
+        # recorded peak equals NET_PEAK_MBPS (EC2 NetworkIn is only ~0.1 Mbps)
+        frac = ns[nj] / max(DATASET["net_peak"][ni], 1.0)
+        rx = frac * NET_PEAK_MBPS
+        util = min(100.0, frac * 100.0)
+        s = dict(t=i, up=1, cpu=round(cpu, 1), mem=0.0, lat=0.0, loss=0.0,
+                 rx=round(rx, 3), tx=0.0, util=round(util, 1))
+        self.samples.append(s)
+        self.samples = self.samples[-WINDOW:]
+        return s
 
     def tick(self, i):
         m = self.meta
+        if SOURCE == "dataset" and not self.offline:
+            return self._tick_dataset(i)
         if self.offline:
             s = dict(t=i, up=0, cpu=0.0, mem=0.0, lat=0.0, loss=0.0,
                      rx=0.0, tx=0.0, util=0.0)
@@ -180,7 +241,7 @@ class Engine:
         self._alert_seq = 0
         self._open_by_key = {}        # (device, rule) -> alert
         self.lock = threading.Lock()
-        self.live = {"mode": "demo", "last_sample": None,
+        self.live = {"mode": SOURCE, "last_sample": None,
                      "rx_bps": 0.0, "tx_bps": 0.0,
                      "anomaly": 0, "forecast_bps": 0.0}
         # boot history so charts are full on first load
@@ -219,6 +280,8 @@ class Engine:
                 continue
             self._clear(d, "down")
             for rule in RULES:
+                if rule["field"] in UNAVAIL:
+                    continue
                 v = s[rule["field"]]
                 if v >= rule["crit"]:
                     sev = "critical"
@@ -275,6 +338,8 @@ class Engine:
                                        ("cpu", "CPU", "%"),
                                        ("mem", "Memory", "%"),
                                        ("loss", "Packet loss", "%")):
+                if field in UNAVAIL:
+                    continue
                 hist = d.series(field)
                 best = None
                 start = max(31, len(hist) - 15)
