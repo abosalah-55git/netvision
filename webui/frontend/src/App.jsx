@@ -50,9 +50,9 @@ export default function App() {
     return () => { stop = true; clearInterval(t); };
   }, []);
 
-  if (!user) return null;
-
   useEffect(() => { setNavOpen(false); }, [route]);
+
+  if (!user) return null;
 
   const Page = PAGES[route];
   const logout = async () => {
