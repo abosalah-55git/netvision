@@ -1,0 +1,1741 @@
+{
+    "auto_close": true,
+    "auto_open": false,
+    "auto_start": false,
+    "drawing_grid_size": 25,
+    "grid_size": 75,
+    "name": "NetVision-Company-Lab",
+    "project_id": "b9e3e86e-6312-41fc-b321-46b5d0791c84",
+    "revision": 9,
+    "scene_height": 1400,
+    "scene_width": 2200,
+    "show_grid": false,
+    "show_interface_labels": true,
+    "show_layers": false,
+    "snap_to_grid": false,
+    "supplier": null,
+    "topology": {
+        "computes": [],
+        "drawings": [
+            {
+                "drawing_id": "9329ebba-28d6-48ef-b60f-cb21ff336823",
+                "locked": false,
+                "rotation": 0,
+                "svg": " HQ - CAIRO (BRANCH 1) ",
+                "x": -900,
+                "y": -470,
+                "z": 2
+            },
+            {
+                "drawing_id": "5564bb06-88c6-42ab-b537-291b4cd78bb6",
+                "locked": false,
+                "rotation": 0,
+                "svg": " HQ users 10.30.0.0/24 ",
+                "x": -360,
+                "y": -260,
+                "z": 2
+            },
+            {
+                "drawing_id": "ae639610-e1f9-4f85-ab8a-bc1b4de05ebe",
+                "locked": false,
+                "rotation": 0,
+                "svg": " Servers 10.20.0.0/24 ",
+                "x": -900,
+                "y": -120,
+                "z": 2
+            },
+            {
+                "drawing_id": "973cfff4-c3dc-44a9-b11c-af4f9384d786",
+                "locked": false,
+                "rotation": 0,
+                "svg": " Switching 10.10.1.0/24 ",
+                "x": -700,
+                "y": -250,
+                "z": 2
+            },
+            {
+                "drawing_id": "ce46bf27-e8fe-4b4b-bd94-c090e6078535",
+                "locked": false,
+                "rotation": 0,
+                "svg": " WAN 10.40.0.0/30 ",
+                "x": -100,
+                "y": -420,
+                "z": 2
+            },
+            {
+                "drawing_id": "dcf9906e-70bf-40ea-ae95-9147b8e00a4b",
+                "locked": false,
+                "rotation": 0,
+                "svg": " BRANCH 2 - ALEXANDRIA ",
+                "x": 300,
+                "y": -470,
+                "z": 2
+            },
+            {
+                "drawing_id": "6f77beb2-4270-4edc-b2ba-64d1abf1a9ae",
+                "locked": false,
+                "rotation": 0,
+                "svg": " Branch users 10.50.0.0/24 ",
+                "x": 480,
+                "y": -260,
+                "z": 2
+            },
+            {
+                "drawing_id": "6a785f05-d789-4e93-8216-4c0f46bdb51c",
+                "locked": false,
+                "rotation": 0,
+                "svg": " WiFi 10.50.1.0/24 ",
+                "x": 480,
+                "y": -120,
+                "z": 2
+            },
+            {
+                "drawing_id": "2bf43c68-4638-49c1-83e0-753026297671",
+                "locked": false,
+                "rotation": 0,
+                "svg": " MANAGEMENT / SNMP NETWORK 192.168.56.0/24 ",
+                "x": -450,
+                "y": -820,
+                "z": 2
+            }
+        ],
+        "links": [
+            {
+                "filters": {},
+                "link_id": "a0274a69-0c67-426b-ba03-fa6e8b54a4b5",
+                "link_style": {},
+                "nodes": [
+                    {
+                        "adapter_number": 0,
+                        "label": {
+                            "rotation": 0,
+                            "style": "font-family: TypeWriter;font-size: 10;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
+                            "text": "eth0",
+                            "x": 37,
+                            "y": 55
+                        },
+                        "node_id": "2365fdec-b088-471e-9f2a-3e016dd6b44b",
+                        "port_number": 0
+                    },
+                    {
+                        "adapter_number": 0,
+                        "label": {
+                            "rotation": 0,
+                            "style": "font-family: TypeWriter;font-size: 10;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
+                            "text": "Ethernet1",
+                            "x": 36,
+                            "y": -24
+                        },
+                        "node_id": "9acb04b2-3fe5-4ce5-96fa-5d448c19be9d",
+                        "port_number": 1
+                    }
+                ],
+                "suspend": false
+            },
+            {
+                "filters": {},
+                "link_id": "e0fee420-486a-42d9-937b-2c531c819f3d",
+                "link_style": {},
+                "nodes": [
+                    {
+                        "adapter_number": 0,
+                        "label": {
+                            "rotation": 0,
+                            "style": "font-family: TypeWriter;font-size: 10;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
+                            "text": "eth0",
+                            "x": 37,
+                            "y": 55
+                        },
+                        "node_id": "9eea7f44-6dc5-48f3-9ddd-062d87ee2f46",
+                        "port_number": 0
+                    },
+                    {
+                        "adapter_number": 0,
+                        "label": {
+                            "rotation": 0,
+                            "style": "font-family: TypeWriter;font-size: 10;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
+                            "text": "Ethernet2",
+                            "x": 36,
+                            "y": -24
+                        },
+                        "node_id": "9acb04b2-3fe5-4ce5-96fa-5d448c19be9d",
+                        "port_number": 2
+                    }
+                ],
+                "suspend": false
+            },
+            {
+                "filters": {},
+                "link_id": "cf18c172-43bd-473a-9a66-afa43f301cbf",
+                "link_style": {},
+                "nodes": [
+                    {
+                        "adapter_number": 0,
+                        "label": {
+                            "rotation": 0,
+                            "style": "font-family: TypeWriter;font-size: 10;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
+                            "text": "eth0",
+                            "x": 37,
+                            "y": 55
+                        },
+                        "node_id": "0ee88495-64d7-4ded-9b02-f1d94a4f8474",
+                        "port_number": 0
+                    },
+                    {
+                        "adapter_number": 0,
+                        "label": {
+                            "rotation": 0,
+                            "style": "font-family: TypeWriter;font-size: 10;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
+                            "text": "Ethernet3",
+                            "x": 36,
+                            "y": -24
+                        },
+                        "node_id": "9acb04b2-3fe5-4ce5-96fa-5d448c19be9d",
+                        "port_number": 3
+                    }
+                ],
+                "suspend": false
+            },
+            {
+                "filters": {},
+                "link_id": "b74c4a92-57e6-45d4-bd87-bbacb1207c33",
+                "link_style": {},
+                "nodes": [
+                    {
+                        "adapter_number": 0,
+                        "label": {
+                            "rotation": 0,
+                            "style": "font-family: TypeWriter;font-size: 10;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
+                            "text": "eth0",
+                            "x": 37,
+                            "y": 55
+                        },
+                        "node_id": "1bba1b2e-ffd5-4e9d-aa23-77212c749390",
+                        "port_number": 0
+                    },
+                    {
+                        "adapter_number": 0,
+                        "label": {
+                            "rotation": 0,
+                            "style": "font-family: TypeWriter;font-size: 10;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
+                            "text": "Ethernet4",
+                            "x": 36,
+                            "y": -24
+                        },
+                        "node_id": "9acb04b2-3fe5-4ce5-96fa-5d448c19be9d",
+                        "port_number": 4
+                    }
+                ],
+                "suspend": false
+            },
+            {
+                "filters": {},
+                "link_id": "7e7b756a-1cb4-487f-9dba-823610f082c9",
+                "link_style": {},
+                "nodes": [
+                    {
+                        "adapter_number": 0,
+                        "label": {
+                            "rotation": 0,
+                            "style": "font-family: TypeWriter;font-size: 10;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
+                            "text": "eth0",
+                            "x": 37,
+                            "y": 55
+                        },
+                        "node_id": "7f5a7140-b681-4ee4-b29d-6cdf430a3f25",
+                        "port_number": 0
+                    },
+                    {
+                        "adapter_number": 0,
+                        "label": {
+                            "rotation": 0,
+                            "style": "font-family: TypeWriter;font-size: 10;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
+                            "text": "Ethernet5",
+                            "x": 36,
+                            "y": -24
+                        },
+                        "node_id": "9acb04b2-3fe5-4ce5-96fa-5d448c19be9d",
+                        "port_number": 5
+                    }
+                ],
+                "suspend": false
+            },
+            {
+                "filters": {},
+                "link_id": "ff3bb84b-2af8-4667-8b5e-f04e0f21a157",
+                "link_style": {},
+                "nodes": [
+                    {
+                        "adapter_number": 0,
+                        "label": {
+                            "rotation": 0,
+                            "style": "font-family: TypeWriter;font-size: 10;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
+                            "text": "eth0",
+                            "x": 37,
+                            "y": 55
+                        },
+                        "node_id": "ea43a981-5504-4499-98e0-a2eab492d7ed",
+                        "port_number": 0
+                    },
+                    {
+                        "adapter_number": 0,
+                        "label": {
+                            "rotation": 0,
+                            "style": "font-family: TypeWriter;font-size: 10;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
+                            "text": "Ethernet6",
+                            "x": 36,
+                            "y": -24
+                        },
+                        "node_id": "9acb04b2-3fe5-4ce5-96fa-5d448c19be9d",
+                        "port_number": 6
+                    }
+                ],
+                "suspend": false
+            },
+            {
+                "filters": {},
+                "link_id": "ef1db5ff-3b5e-468a-b838-0831615ec38e",
+                "link_style": {},
+                "nodes": [
+                    {
+                        "adapter_number": 0,
+                        "label": {
+                            "rotation": 0,
+                            "style": "font-family: TypeWriter;font-size: 10;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
+                            "text": "eth0",
+                            "x": 37,
+                            "y": 55
+                        },
+                        "node_id": "9c872acd-db2d-44b6-8283-8b5a2cbbb2b3",
+                        "port_number": 0
+                    },
+                    {
+                        "adapter_number": 0,
+                        "label": {
+                            "rotation": 0,
+                            "style": "font-family: TypeWriter;font-size: 10;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
+                            "text": "Ethernet7",
+                            "x": 36,
+                            "y": -24
+                        },
+                        "node_id": "9acb04b2-3fe5-4ce5-96fa-5d448c19be9d",
+                        "port_number": 7
+                    }
+                ],
+                "suspend": false
+            },
+            {
+                "filters": {},
+                "link_id": "c6be8219-df10-4948-926f-af3f6772c920",
+                "link_style": {},
+                "nodes": [
+                    {
+                        "adapter_number": 0,
+                        "label": {
+                            "rotation": 0,
+                            "style": "font-family: TypeWriter;font-size: 10;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
+                            "text": "eth0",
+                            "x": 37,
+                            "y": 55
+                        },
+                        "node_id": "e0aca348-0bbc-4f6b-b91a-3f615d9f446e",
+                        "port_number": 0
+                    },
+                    {
+                        "adapter_number": 0,
+                        "label": {
+                            "rotation": 0,
+                            "style": "font-family: TypeWriter;font-size: 10;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
+                            "text": "Ethernet8",
+                            "x": 36,
+                            "y": -24
+                        },
+                        "node_id": "9acb04b2-3fe5-4ce5-96fa-5d448c19be9d",
+                        "port_number": 8
+                    }
+                ],
+                "suspend": false
+            },
+            {
+                "filters": {},
+                "link_id": "673e7135-e1b6-4f22-8a84-1d510a882d83",
+                "link_style": {},
+                "nodes": [
+                    {
+                        "adapter_number": 0,
+                        "label": {
+                            "rotation": 0,
+                            "style": "font-family: TypeWriter;font-size: 10;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
+                            "text": "eth0",
+                            "x": 37,
+                            "y": 55
+                        },
+                        "node_id": "6ed163ae-4a82-44e8-8d6a-f282c85fca9b",
+                        "port_number": 0
+                    },
+                    {
+                        "adapter_number": 0,
+                        "label": {
+                            "rotation": 0,
+                            "style": "font-family: TypeWriter;font-size: 10;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
+                            "text": "Ethernet9",
+                            "x": 36,
+                            "y": -24
+                        },
+                        "node_id": "9acb04b2-3fe5-4ce5-96fa-5d448c19be9d",
+                        "port_number": 9
+                    }
+                ],
+                "suspend": false
+            },
+            {
+                "filters": {},
+                "link_id": "79231a18-8c53-4ffd-9ae2-6a3396755a1f",
+                "link_style": {},
+                "nodes": [
+                    {
+                        "adapter_number": 0,
+                        "label": {
+                            "rotation": 0,
+                            "style": "font-family: TypeWriter;font-size: 10;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
+                            "text": "eth0",
+                            "x": 37,
+                            "y": 55
+                        },
+                        "node_id": "2a507949-f49a-4fb0-97f3-1d74d919159b",
+                        "port_number": 0
+                    },
+                    {
+                        "adapter_number": 0,
+                        "label": {
+                            "rotation": 0,
+                            "style": "font-family: TypeWriter;font-size: 10;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
+                            "text": "Ethernet10",
+                            "x": 36,
+                            "y": -24
+                        },
+                        "node_id": "9acb04b2-3fe5-4ce5-96fa-5d448c19be9d",
+                        "port_number": 10
+                    }
+                ],
+                "suspend": false
+            },
+            {
+                "filters": {},
+                "link_id": "1baa00d0-51d3-42f3-9e3f-6adb4f9e8b08",
+                "link_style": {},
+                "nodes": [
+                    {
+                        "adapter_number": 0,
+                        "label": {
+                            "rotation": 0,
+                            "style": "font-family: TypeWriter;font-size: 10;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
+                            "text": "eth0",
+                            "x": 37,
+                            "y": 55
+                        },
+                        "node_id": "6e3fc121-d0fa-42b7-ab79-3d11e43d94c3",
+                        "port_number": 0
+                    },
+                    {
+                        "adapter_number": 0,
+                        "label": {
+                            "rotation": 0,
+                            "style": "font-family: TypeWriter;font-size: 10;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
+                            "text": "Ethernet11",
+                            "x": 36,
+                            "y": -24
+                        },
+                        "node_id": "9acb04b2-3fe5-4ce5-96fa-5d448c19be9d",
+                        "port_number": 11
+                    }
+                ],
+                "suspend": false
+            },
+            {
+                "filters": {},
+                "link_id": "ac6f12b7-bb2a-4815-9cbd-a43c93aefc3b",
+                "link_style": {},
+                "nodes": [
+                    {
+                        "adapter_number": 0,
+                        "label": {
+                            "rotation": 0,
+                            "style": "font-family: TypeWriter;font-size: 10;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
+                            "text": "eth0",
+                            "x": 37,
+                            "y": 55
+                        },
+                        "node_id": "83a1cd62-d89c-4d47-92dc-79855a8a6046",
+                        "port_number": 0
+                    },
+                    {
+                        "adapter_number": 0,
+                        "label": {
+                            "rotation": 0,
+                            "style": "font-family: TypeWriter;font-size: 10;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
+                            "text": "Ethernet12",
+                            "x": 36,
+                            "y": -24
+                        },
+                        "node_id": "9acb04b2-3fe5-4ce5-96fa-5d448c19be9d",
+                        "port_number": 12
+                    }
+                ],
+                "suspend": false
+            },
+            {
+                "filters": {},
+                "link_id": "e9531546-1ec6-45fc-8d05-adcf697294a9",
+                "link_style": {},
+                "nodes": [
+                    {
+                        "adapter_number": 0,
+                        "label": {
+                            "rotation": 0,
+                            "style": "font-family: TypeWriter;font-size: 10;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
+                            "text": "Ethernet0",
+                            "x": 37,
+                            "y": 55
+                        },
+                        "node_id": "9acb04b2-3fe5-4ce5-96fa-5d448c19be9d",
+                        "port_number": 0
+                    },
+                    {
+                        "adapter_number": 0,
+                        "label": {
+                            "rotation": 0,
+                            "style": "font-family: TypeWriter;font-size: 10;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
+                            "text": "Ethernet1 (eth1)",
+                            "x": 36,
+                            "y": -24
+                        },
+                        "node_id": "8982faae-3ede-4ea4-b47a-3a0f94cd56cd",
+                        "port_number": 1
+                    }
+                ],
+                "suspend": false
+            },
+            {
+                "filters": {},
+                "link_id": "dd2afd67-8f92-4c3c-9cb1-8a4c6d94ec38",
+                "link_style": {},
+                "nodes": [
+                    {
+                        "adapter_number": 1,
+                        "label": {
+                            "rotation": 0,
+                            "style": "font-family: TypeWriter;font-size: 10;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
+                            "text": "eth1",
+                            "x": 37,
+                            "y": 55
+                        },
+                        "node_id": "2365fdec-b088-471e-9f2a-3e016dd6b44b",
+                        "port_number": 0
+                    },
+                    {
+                        "adapter_number": 1,
+                        "label": {
+                            "rotation": 0,
+                            "style": "font-family: TypeWriter;font-size: 10;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
+                            "text": "eth1",
+                            "x": 36,
+                            "y": -24
+                        },
+                        "node_id": "9eea7f44-6dc5-48f3-9ddd-062d87ee2f46",
+                        "port_number": 0
+                    }
+                ],
+                "suspend": false
+            },
+            {
+                "filters": {},
+                "link_id": "45fb0607-1621-44b0-b19a-f5b973f32040",
+                "link_style": {},
+                "nodes": [
+                    {
+                        "adapter_number": 2,
+                        "label": {
+                            "rotation": 0,
+                            "style": "font-family: TypeWriter;font-size: 10;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
+                            "text": "eth2",
+                            "x": 37,
+                            "y": 55
+                        },
+                        "node_id": "9eea7f44-6dc5-48f3-9ddd-062d87ee2f46",
+                        "port_number": 0
+                    },
+                    {
+                        "adapter_number": 1,
+                        "label": {
+                            "rotation": 0,
+                            "style": "font-family: TypeWriter;font-size: 10;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
+                            "text": "eth1",
+                            "x": 36,
+                            "y": -24
+                        },
+                        "node_id": "0ee88495-64d7-4ded-9b02-f1d94a4f8474",
+                        "port_number": 0
+                    }
+                ],
+                "suspend": false
+            },
+            {
+                "filters": {},
+                "link_id": "858dc98f-3fd1-41cc-8109-a55d6a625b64",
+                "link_style": {},
+                "nodes": [
+                    {
+                        "adapter_number": 3,
+                        "label": {
+                            "rotation": 0,
+                            "style": "font-family: TypeWriter;font-size: 10;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
+                            "text": "eth3",
+                            "x": 37,
+                            "y": 55
+                        },
+                        "node_id": "9eea7f44-6dc5-48f3-9ddd-062d87ee2f46",
+                        "port_number": 0
+                    },
+                    {
+                        "adapter_number": 1,
+                        "label": {
+                            "rotation": 0,
+                            "style": "font-family: TypeWriter;font-size: 10;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
+                            "text": "eth1",
+                            "x": 36,
+                            "y": -24
+                        },
+                        "node_id": "1bba1b2e-ffd5-4e9d-aa23-77212c749390",
+                        "port_number": 0
+                    }
+                ],
+                "suspend": false
+            },
+            {
+                "filters": {},
+                "link_id": "fa76e0aa-3f5a-4205-a7b9-c71ba2f3de2e",
+                "link_style": {},
+                "nodes": [
+                    {
+                        "adapter_number": 2,
+                        "label": {
+                            "rotation": 0,
+                            "style": "font-family: TypeWriter;font-size: 10;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
+                            "text": "eth2",
+                            "x": 37,
+                            "y": 55
+                        },
+                        "node_id": "1bba1b2e-ffd5-4e9d-aa23-77212c749390",
+                        "port_number": 0
+                    },
+                    {
+                        "adapter_number": 1,
+                        "label": {
+                            "rotation": 0,
+                            "style": "font-family: TypeWriter;font-size: 10;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
+                            "text": "eth1",
+                            "x": 36,
+                            "y": -24
+                        },
+                        "node_id": "7f5a7140-b681-4ee4-b29d-6cdf430a3f25",
+                        "port_number": 0
+                    }
+                ],
+                "suspend": false
+            },
+            {
+                "filters": {},
+                "link_id": "2997b935-f810-43b6-9f35-845048610bf1",
+                "link_style": {},
+                "nodes": [
+                    {
+                        "adapter_number": 2,
+                        "label": {
+                            "rotation": 0,
+                            "style": "font-family: TypeWriter;font-size: 10;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
+                            "text": "eth2",
+                            "x": 37,
+                            "y": 55
+                        },
+                        "node_id": "7f5a7140-b681-4ee4-b29d-6cdf430a3f25",
+                        "port_number": 0
+                    },
+                    {
+                        "adapter_number": 3,
+                        "label": {
+                            "rotation": 0,
+                            "style": "font-family: TypeWriter;font-size: 10;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
+                            "text": "eth3",
+                            "x": 36,
+                            "y": -24
+                        },
+                        "node_id": "0ee88495-64d7-4ded-9b02-f1d94a4f8474",
+                        "port_number": 0
+                    }
+                ],
+                "suspend": false
+            },
+            {
+                "filters": {},
+                "link_id": "89ca0935-58f1-41cb-8064-907e58dd40c5",
+                "link_style": {},
+                "nodes": [
+                    {
+                        "adapter_number": 3,
+                        "label": {
+                            "rotation": 0,
+                            "style": "font-family: TypeWriter;font-size: 10;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
+                            "text": "eth3",
+                            "x": 37,
+                            "y": 55
+                        },
+                        "node_id": "1bba1b2e-ffd5-4e9d-aa23-77212c749390",
+                        "port_number": 0
+                    },
+                    {
+                        "adapter_number": 1,
+                        "label": {
+                            "rotation": 0,
+                            "style": "font-family: TypeWriter;font-size: 10;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
+                            "text": "eth1",
+                            "x": 36,
+                            "y": -24
+                        },
+                        "node_id": "ea43a981-5504-4499-98e0-a2eab492d7ed",
+                        "port_number": 0
+                    }
+                ],
+                "suspend": false
+            },
+            {
+                "filters": {},
+                "link_id": "7c7ef4ac-069d-4c5d-82f6-2ee604bd0b12",
+                "link_style": {},
+                "nodes": [
+                    {
+                        "adapter_number": 4,
+                        "label": {
+                            "rotation": 0,
+                            "style": "font-family: TypeWriter;font-size: 10;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
+                            "text": "eth4",
+                            "x": 37,
+                            "y": 55
+                        },
+                        "node_id": "1bba1b2e-ffd5-4e9d-aa23-77212c749390",
+                        "port_number": 0
+                    },
+                    {
+                        "adapter_number": 1,
+                        "label": {
+                            "rotation": 0,
+                            "style": "font-family: TypeWriter;font-size: 10;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
+                            "text": "eth1",
+                            "x": 36,
+                            "y": -24
+                        },
+                        "node_id": "9c872acd-db2d-44b6-8283-8b5a2cbbb2b3",
+                        "port_number": 0
+                    }
+                ],
+                "suspend": false
+            },
+            {
+                "filters": {},
+                "link_id": "2ef906f2-5e34-4999-8658-391c1aeda0a9",
+                "link_style": {},
+                "nodes": [
+                    {
+                        "adapter_number": 5,
+                        "label": {
+                            "rotation": 0,
+                            "style": "font-family: TypeWriter;font-size: 10;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
+                            "text": "eth5",
+                            "x": 37,
+                            "y": 55
+                        },
+                        "node_id": "1bba1b2e-ffd5-4e9d-aa23-77212c749390",
+                        "port_number": 0
+                    },
+                    {
+                        "adapter_number": 1,
+                        "label": {
+                            "rotation": 0,
+                            "style": "font-family: TypeWriter;font-size: 10;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
+                            "text": "eth1",
+                            "x": 36,
+                            "y": -24
+                        },
+                        "node_id": "e0aca348-0bbc-4f6b-b91a-3f615d9f446e",
+                        "port_number": 0
+                    }
+                ],
+                "suspend": false
+            },
+            {
+                "filters": {},
+                "link_id": "8c70c2af-2933-40e9-b46c-7ac45e5766a0",
+                "link_style": {},
+                "nodes": [
+                    {
+                        "adapter_number": 6,
+                        "label": {
+                            "rotation": 0,
+                            "style": "font-family: TypeWriter;font-size: 10;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
+                            "text": "eth6",
+                            "x": 37,
+                            "y": 55
+                        },
+                        "node_id": "1bba1b2e-ffd5-4e9d-aa23-77212c749390",
+                        "port_number": 0
+                    },
+                    {
+                        "adapter_number": 1,
+                        "label": {
+                            "rotation": 0,
+                            "style": "font-family: TypeWriter;font-size: 10;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
+                            "text": "eth1",
+                            "x": 36,
+                            "y": -24
+                        },
+                        "node_id": "6ed163ae-4a82-44e8-8d6a-f282c85fca9b",
+                        "port_number": 0
+                    }
+                ],
+                "suspend": false
+            },
+            {
+                "filters": {},
+                "link_id": "197df0be-5e65-4175-832d-d118247d3ef2",
+                "link_style": {},
+                "nodes": [
+                    {
+                        "adapter_number": 3,
+                        "label": {
+                            "rotation": 0,
+                            "style": "font-family: TypeWriter;font-size: 10;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
+                            "text": "eth3",
+                            "x": 37,
+                            "y": 55
+                        },
+                        "node_id": "7f5a7140-b681-4ee4-b29d-6cdf430a3f25",
+                        "port_number": 0
+                    },
+                    {
+                        "adapter_number": 0,
+                        "label": {
+                            "rotation": 0,
+                            "style": "font-family: TypeWriter;font-size: 10;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
+                            "text": "Ethernet0",
+                            "x": 36,
+                            "y": -24
+                        },
+                        "node_id": "b16bd0d9-acde-4b1a-a1ed-27228a953da6",
+                        "port_number": 0
+                    }
+                ],
+                "suspend": false
+            },
+            {
+                "filters": {},
+                "link_id": "6808e573-a506-4cf2-a66d-0c8bfb2f6422",
+                "link_style": {},
+                "nodes": [
+                    {
+                        "adapter_number": 4,
+                        "label": {
+                            "rotation": 0,
+                            "style": "font-family: TypeWriter;font-size: 10;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
+                            "text": "eth4",
+                            "x": 37,
+                            "y": 55
+                        },
+                        "node_id": "7f5a7140-b681-4ee4-b29d-6cdf430a3f25",
+                        "port_number": 0
+                    },
+                    {
+                        "adapter_number": 0,
+                        "label": {
+                            "rotation": 0,
+                            "style": "font-family: TypeWriter;font-size: 10;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
+                            "text": "Ethernet0",
+                            "x": 36,
+                            "y": -24
+                        },
+                        "node_id": "301df38b-27cb-45cb-b7e6-5e90e76238ec",
+                        "port_number": 0
+                    }
+                ],
+                "suspend": false
+            },
+            {
+                "filters": {},
+                "link_id": "45ac0ccf-bc26-4981-821c-f20793e70498",
+                "link_style": {},
+                "nodes": [
+                    {
+                        "adapter_number": 2,
+                        "label": {
+                            "rotation": 0,
+                            "style": "font-family: TypeWriter;font-size: 10;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
+                            "text": "eth2 (WAN)",
+                            "x": 37,
+                            "y": 55
+                        },
+                        "node_id": "0ee88495-64d7-4ded-9b02-f1d94a4f8474",
+                        "port_number": 0
+                    },
+                    {
+                        "adapter_number": 1,
+                        "label": {
+                            "rotation": 0,
+                            "style": "font-family: TypeWriter;font-size: 10;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
+                            "text": "eth1 (WAN)",
+                            "x": 36,
+                            "y": -24
+                        },
+                        "node_id": "2a507949-f49a-4fb0-97f3-1d74d919159b",
+                        "port_number": 0
+                    }
+                ],
+                "suspend": false
+            },
+            {
+                "filters": {},
+                "link_id": "e8e73b61-73fa-4037-bd77-fe76088a76ba",
+                "link_style": {},
+                "nodes": [
+                    {
+                        "adapter_number": 2,
+                        "label": {
+                            "rotation": 0,
+                            "style": "font-family: TypeWriter;font-size: 10;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
+                            "text": "eth2",
+                            "x": 37,
+                            "y": 55
+                        },
+                        "node_id": "2a507949-f49a-4fb0-97f3-1d74d919159b",
+                        "port_number": 0
+                    },
+                    {
+                        "adapter_number": 1,
+                        "label": {
+                            "rotation": 0,
+                            "style": "font-family: TypeWriter;font-size: 10;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
+                            "text": "eth1",
+                            "x": 36,
+                            "y": -24
+                        },
+                        "node_id": "6e3fc121-d0fa-42b7-ab79-3d11e43d94c3",
+                        "port_number": 0
+                    }
+                ],
+                "suspend": false
+            },
+            {
+                "filters": {},
+                "link_id": "b9f26ca4-838c-48f2-8062-ec13c633653e",
+                "link_style": {},
+                "nodes": [
+                    {
+                        "adapter_number": 2,
+                        "label": {
+                            "rotation": 0,
+                            "style": "font-family: TypeWriter;font-size: 10;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
+                            "text": "eth2",
+                            "x": 37,
+                            "y": 55
+                        },
+                        "node_id": "6e3fc121-d0fa-42b7-ab79-3d11e43d94c3",
+                        "port_number": 0
+                    },
+                    {
+                        "adapter_number": 1,
+                        "label": {
+                            "rotation": 0,
+                            "style": "font-family: TypeWriter;font-size: 10;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
+                            "text": "eth1",
+                            "x": 36,
+                            "y": -24
+                        },
+                        "node_id": "83a1cd62-d89c-4d47-92dc-79855a8a6046",
+                        "port_number": 0
+                    }
+                ],
+                "suspend": false
+            },
+            {
+                "filters": {},
+                "link_id": "61b83401-4dc4-40b4-bab7-b3aa1b871b3e",
+                "link_style": {},
+                "nodes": [
+                    {
+                        "adapter_number": 3,
+                        "label": {
+                            "rotation": 0,
+                            "style": "font-family: TypeWriter;font-size: 10;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
+                            "text": "eth3",
+                            "x": 37,
+                            "y": 55
+                        },
+                        "node_id": "6e3fc121-d0fa-42b7-ab79-3d11e43d94c3",
+                        "port_number": 0
+                    },
+                    {
+                        "adapter_number": 0,
+                        "label": {
+                            "rotation": 0,
+                            "style": "font-family: TypeWriter;font-size: 10;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
+                            "text": "Ethernet0",
+                            "x": 36,
+                            "y": -24
+                        },
+                        "node_id": "087825be-996c-41ff-940e-02c51401624f",
+                        "port_number": 0
+                    }
+                ],
+                "suspend": false
+            },
+            {
+                "filters": {},
+                "link_id": "3ecf7153-da19-439c-8fae-a3abf36d1f80",
+                "link_style": {},
+                "nodes": [
+                    {
+                        "adapter_number": 4,
+                        "label": {
+                            "rotation": 0,
+                            "style": "font-family: TypeWriter;font-size: 10;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
+                            "text": "eth4",
+                            "x": 37,
+                            "y": 55
+                        },
+                        "node_id": "6e3fc121-d0fa-42b7-ab79-3d11e43d94c3",
+                        "port_number": 0
+                    },
+                    {
+                        "adapter_number": 0,
+                        "label": {
+                            "rotation": 0,
+                            "style": "font-family: TypeWriter;font-size: 10;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
+                            "text": "Ethernet0",
+                            "x": 36,
+                            "y": -24
+                        },
+                        "node_id": "317cd822-b3f9-4403-be62-4b712323ace0",
+                        "port_number": 0
+                    }
+                ],
+                "suspend": false
+            },
+            {
+                "filters": {},
+                "link_id": "7f6b4b51-9fca-41c8-8c8a-26afc1baa1ee",
+                "link_style": {},
+                "nodes": [
+                    {
+                        "adapter_number": 2,
+                        "label": {
+                            "rotation": 0,
+                            "style": "font-family: TypeWriter;font-size: 10;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
+                            "text": "eth2",
+                            "x": 37,
+                            "y": 55
+                        },
+                        "node_id": "83a1cd62-d89c-4d47-92dc-79855a8a6046",
+                        "port_number": 0
+                    },
+                    {
+                        "adapter_number": 0,
+                        "label": {
+                            "rotation": 0,
+                            "style": "font-family: TypeWriter;font-size: 10;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
+                            "text": "Ethernet0",
+                            "x": 36,
+                            "y": -24
+                        },
+                        "node_id": "28e8de3a-cf79-4131-b48d-63f04822416d",
+                        "port_number": 0
+                    }
+                ],
+                "suspend": false
+            }
+        ],
+        "nodes": [
+            {
+                "compute_id": "vm",
+                "console": 5000,
+                "console_type": "telnet",
+                "first_port_name": null,
+                "label": {
+                    "rotation": 0,
+                    "style": "font-family: TypeWriter;font-size: 10;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
+                    "text": "FW-EDGE-01",
+                    "x": 20,
+                    "y": -25
+                },
+                "name": "FW-EDGE-01",
+                "node_id": "2365fdec-b088-471e-9f2a-3e016dd6b44b",
+                "node_type": "docker",
+                "port_name_format": "Ethernet{0}",
+                "port_segment_size": 0,
+                "properties": {
+                    "adapters": 3,
+                    "console_http_path": "/",
+                    "console_http_port": 80,
+                    "console_resolution": "1024x768",
+                    "console_type": "telnet",
+                    "environment": "NV_ROLE=router\nNV_HOSTNAME=FW-EDGE-01\nNV_MGMT_IP=192.168.56.11/24\nNV_IFACES=eth1=10.10.0.254/30\nNV_ROUTES=10.0.0.0/8 via 10.10.0.253",
+                    "image": "netvision-node:latest",
+                    "start_command": "/opt/nv/start.sh"
+                },
+                "symbol": ":/symbols/docker_guest.svg",
+                "x": -900,
+                "y": -400,
+                "z": 1
+            },
+            {
+                "compute_id": "vm",
+                "console": 5001,
+                "console_type": "telnet",
+                "first_port_name": null,
+                "label": {
+                    "rotation": 0,
+                    "style": "font-family: TypeWriter;font-size: 10;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
+                    "text": "CORE-RTR-01",
+                    "x": 20,
+                    "y": -25
+                },
+                "name": "CORE-RTR-01",
+                "node_id": "9eea7f44-6dc5-48f3-9ddd-062d87ee2f46",
+                "node_type": "docker",
+                "port_name_format": "Ethernet{0}",
+                "port_segment_size": 0,
+                "properties": {
+                    "adapters": 4,
+                    "console_http_path": "/",
+                    "console_http_port": 80,
+                    "console_resolution": "1024x768",
+                    "console_type": "telnet",
+                    "environment": "NV_ROLE=router\nNV_HOSTNAME=CORE-RTR-01\nNV_MGMT_IP=192.168.56.12/24\nNV_IFACES=eth1=10.10.0.253/30 eth2=10.10.0.1/30 eth3=10.10.1.254/24,10.20.0.254/24\nNV_ROUTES=default via 10.10.0.254|10.20.0.0/24 via 10.10.1.1|10.30.0.0/24 via 10.10.0.2|10.40.0.0/30 via 10.10.0.2|10.50.0.0/24 via 10.10.0.2|10.50.1.0/24 via 10.10.0.2",
+                    "image": "netvision-node:latest",
+                    "start_command": "/opt/nv/start.sh"
+                },
+                "symbol": ":/symbols/docker_guest.svg",
+                "x": -700,
+                "y": -400,
+                "z": 1
+            },
+            {
+                "compute_id": "vm",
+                "console": 5002,
+                "console_type": "telnet",
+                "first_port_name": null,
+                "label": {
+                    "rotation": 0,
+                    "style": "font-family: TypeWriter;font-size: 10;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
+                    "text": "DIST-RTR-02",
+                    "x": 20,
+                    "y": -25
+                },
+                "name": "DIST-RTR-02",
+                "node_id": "0ee88495-64d7-4ded-9b02-f1d94a4f8474",
+                "node_type": "docker",
+                "port_name_format": "Ethernet{0}",
+                "port_segment_size": 0,
+                "properties": {
+                    "adapters": 4,
+                    "console_http_path": "/",
+                    "console_http_port": 80,
+                    "console_resolution": "1024x768",
+                    "console_type": "telnet",
+                    "environment": "NV_ROLE=router\nNV_HOSTNAME=DIST-RTR-02\nNV_MGMT_IP=192.168.56.13/24\nNV_IFACES=eth1=10.10.0.2/30 eth2=10.40.0.2/30 eth3=10.30.0.1/24\nNV_ROUTES=default via 10.10.0.1|10.20.0.0/24 via 10.10.0.1|10.10.1.0/24 via 10.10.0.1|10.10.0.252/30 via 10.10.0.1|10.50.0.0/24 via 10.40.0.1|10.50.1.0/24 via 10.40.0.1",
+                    "image": "netvision-node:latest",
+                    "start_command": "/opt/nv/start.sh"
+                },
+                "symbol": ":/symbols/docker_guest.svg",
+                "x": -500,
+                "y": -400,
+                "z": 1
+            },
+            {
+                "compute_id": "vm",
+                "console": 5003,
+                "console_type": "telnet",
+                "first_port_name": null,
+                "label": {
+                    "rotation": 0,
+                    "style": "font-family: TypeWriter;font-size: 10;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
+                    "text": "CORE-SW-01",
+                    "x": 20,
+                    "y": -25
+                },
+                "name": "CORE-SW-01",
+                "node_id": "1bba1b2e-ffd5-4e9d-aa23-77212c749390",
+                "node_type": "docker",
+                "port_name_format": "Ethernet{0}",
+                "port_segment_size": 0,
+                "properties": {
+                    "adapters": 7,
+                    "console_http_path": "/",
+                    "console_http_port": 80,
+                    "console_resolution": "1024x768",
+                    "console_type": "telnet",
+                    "environment": "NV_ROLE=switch\nNV_HOSTNAME=CORE-SW-01\nNV_MGMT_IP=192.168.56.14/24\nNV_BRIDGE=br0:eth1,eth2,eth3,eth4,eth5,eth6:10.10.1.1/24\nNV_ROUTES=default via 10.10.1.254",
+                    "image": "netvision-node:latest",
+                    "start_command": "/opt/nv/start.sh"
+                },
+                "symbol": ":/symbols/docker_guest.svg",
+                "x": -700,
+                "y": -200,
+                "z": 1
+            },
+            {
+                "compute_id": "vm",
+                "console": 5004,
+                "console_type": "telnet",
+                "first_port_name": null,
+                "label": {
+                    "rotation": 0,
+                    "style": "font-family: TypeWriter;font-size: 10;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
+                    "text": "DIST-SW-02",
+                    "x": 20,
+                    "y": -25
+                },
+                "name": "DIST-SW-02",
+                "node_id": "7f5a7140-b681-4ee4-b29d-6cdf430a3f25",
+                "node_type": "docker",
+                "port_name_format": "Ethernet{0}",
+                "port_segment_size": 0,
+                "properties": {
+                    "adapters": 5,
+                    "console_http_path": "/",
+                    "console_http_port": 80,
+                    "console_resolution": "1024x768",
+                    "console_type": "telnet",
+                    "environment": "NV_ROLE=switch\nNV_HOSTNAME=DIST-SW-02\nNV_MGMT_IP=192.168.56.15/24\nNV_BRIDGE=br0:eth1,eth2,eth3,eth4:10.10.1.2/24\nNV_ROUTES=default via 10.10.1.254",
+                    "image": "netvision-node:latest",
+                    "start_command": "/opt/nv/start.sh"
+                },
+                "symbol": ":/symbols/docker_guest.svg",
+                "x": -500,
+                "y": -200,
+                "z": 1
+            },
+            {
+                "compute_id": "vm",
+                "console": 5005,
+                "console_type": "telnet",
+                "first_port_name": null,
+                "label": {
+                    "rotation": 0,
+                    "style": "font-family: TypeWriter;font-size: 10;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
+                    "text": "SRV-DC-01",
+                    "x": 20,
+                    "y": -25
+                },
+                "name": "SRV-DC-01",
+                "node_id": "ea43a981-5504-4499-98e0-a2eab492d7ed",
+                "node_type": "docker",
+                "port_name_format": "Ethernet{0}",
+                "port_segment_size": 0,
+                "properties": {
+                    "adapters": 2,
+                    "console_http_path": "/",
+                    "console_http_port": 80,
+                    "console_resolution": "1024x768",
+                    "console_type": "telnet",
+                    "environment": "NV_ROLE=host\nNV_HOSTNAME=SRV-DC-01\nNV_MGMT_IP=192.168.56.16/24\nNV_IFACES=eth1=10.20.0.10/24\nNV_ROUTES=default via 10.20.0.254\nNV_TRAFFIC_LISTEN=1",
+                    "image": "netvision-node:latest",
+                    "start_command": "/opt/nv/start.sh"
+                },
+                "symbol": ":/symbols/docker_guest.svg",
+                "x": -900,
+                "y": -60,
+                "z": 1
+            },
+            {
+                "compute_id": "vm",
+                "console": 5006,
+                "console_type": "telnet",
+                "first_port_name": null,
+                "label": {
+                    "rotation": 0,
+                    "style": "font-family: TypeWriter;font-size: 10;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
+                    "text": "SRV-WEB-01",
+                    "x": 20,
+                    "y": -25
+                },
+                "name": "SRV-WEB-01",
+                "node_id": "9c872acd-db2d-44b6-8283-8b5a2cbbb2b3",
+                "node_type": "docker",
+                "port_name_format": "Ethernet{0}",
+                "port_segment_size": 0,
+                "properties": {
+                    "adapters": 2,
+                    "console_http_path": "/",
+                    "console_http_port": 80,
+                    "console_resolution": "1024x768",
+                    "console_type": "telnet",
+                    "environment": "NV_ROLE=host\nNV_HOSTNAME=SRV-WEB-01\nNV_MGMT_IP=192.168.56.17/24\nNV_IFACES=eth1=10.20.0.20/24\nNV_ROUTES=default via 10.20.0.254\nNV_TRAFFIC_LISTEN=1\nNV_TRAFFIC_PEER=10.20.0.30",
+                    "image": "netvision-node:latest",
+                    "start_command": "/opt/nv/start.sh"
+                },
+                "symbol": ":/symbols/docker_guest.svg",
+                "x": -780,
+                "y": -60,
+                "z": 1
+            },
+            {
+                "compute_id": "vm",
+                "console": 5007,
+                "console_type": "telnet",
+                "first_port_name": null,
+                "label": {
+                    "rotation": 0,
+                    "style": "font-family: TypeWriter;font-size: 10;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
+                    "text": "SRV-DB-01",
+                    "x": 20,
+                    "y": -25
+                },
+                "name": "SRV-DB-01",
+                "node_id": "e0aca348-0bbc-4f6b-b91a-3f615d9f446e",
+                "node_type": "docker",
+                "port_name_format": "Ethernet{0}",
+                "port_segment_size": 0,
+                "properties": {
+                    "adapters": 2,
+                    "console_http_path": "/",
+                    "console_http_port": 80,
+                    "console_resolution": "1024x768",
+                    "console_type": "telnet",
+                    "environment": "NV_ROLE=host\nNV_HOSTNAME=SRV-DB-01\nNV_MGMT_IP=192.168.56.18/24\nNV_IFACES=eth1=10.20.0.30/24\nNV_ROUTES=default via 10.20.0.254\nNV_TRAFFIC_LISTEN=1\nNV_TRAFFIC_PEER=10.20.0.20",
+                    "image": "netvision-node:latest",
+                    "start_command": "/opt/nv/start.sh"
+                },
+                "symbol": ":/symbols/docker_guest.svg",
+                "x": -660,
+                "y": -60,
+                "z": 1
+            },
+            {
+                "compute_id": "vm",
+                "console": 5008,
+                "console_type": "telnet",
+                "first_port_name": null,
+                "label": {
+                    "rotation": 0,
+                    "style": "font-family: TypeWriter;font-size: 10;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
+                    "text": "SRV-BACKUP-01",
+                    "x": 20,
+                    "y": -25
+                },
+                "name": "SRV-BACKUP-01",
+                "node_id": "6ed163ae-4a82-44e8-8d6a-f282c85fca9b",
+                "node_type": "docker",
+                "port_name_format": "Ethernet{0}",
+                "port_segment_size": 0,
+                "properties": {
+                    "adapters": 2,
+                    "console_http_path": "/",
+                    "console_http_port": 80,
+                    "console_resolution": "1024x768",
+                    "console_type": "telnet",
+                    "environment": "NV_ROLE=host\nNV_HOSTNAME=SRV-BACKUP-01\nNV_MGMT_IP=192.168.56.19/24\nNV_IFACES=eth1=10.20.0.40/24\nNV_ROUTES=default via 10.20.0.254",
+                    "image": "netvision-node:latest",
+                    "start_command": "/opt/nv/start.sh"
+                },
+                "symbol": ":/symbols/docker_guest.svg",
+                "x": -540,
+                "y": -60,
+                "z": 1
+            },
+            {
+                "compute_id": "vm",
+                "console": 5009,
+                "console_type": "telnet",
+                "first_port_name": null,
+                "label": {
+                    "rotation": 0,
+                    "style": "font-family: TypeWriter;font-size: 10;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
+                    "text": "EDGE-RTR-03",
+                    "x": 20,
+                    "y": -25
+                },
+                "name": "EDGE-RTR-03",
+                "node_id": "2a507949-f49a-4fb0-97f3-1d74d919159b",
+                "node_type": "docker",
+                "port_name_format": "Ethernet{0}",
+                "port_segment_size": 0,
+                "properties": {
+                    "adapters": 3,
+                    "console_http_path": "/",
+                    "console_http_port": 80,
+                    "console_resolution": "1024x768",
+                    "console_type": "telnet",
+                    "environment": "NV_ROLE=router\nNV_HOSTNAME=EDGE-RTR-03\nNV_MGMT_IP=192.168.56.20/24\nNV_IFACES=eth1=10.40.0.1/30 eth2=10.50.0.1/24,10.50.1.254/24\nNV_ROUTES=default via 10.40.0.2|10.10.0.0/8 via 10.40.0.2|10.20.0.0/24 via 10.40.0.2",
+                    "image": "netvision-node:latest",
+                    "start_command": "/opt/nv/start.sh"
+                },
+                "symbol": ":/symbols/docker_guest.svg",
+                "x": 300,
+                "y": -400,
+                "z": 1
+            },
+            {
+                "compute_id": "vm",
+                "console": 5010,
+                "console_type": "telnet",
+                "first_port_name": null,
+                "label": {
+                    "rotation": 0,
+                    "style": "font-family: TypeWriter;font-size: 10;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
+                    "text": "ACCESS-SW-05",
+                    "x": 20,
+                    "y": -25
+                },
+                "name": "ACCESS-SW-05",
+                "node_id": "6e3fc121-d0fa-42b7-ab79-3d11e43d94c3",
+                "node_type": "docker",
+                "port_name_format": "Ethernet{0}",
+                "port_segment_size": 0,
+                "properties": {
+                    "adapters": 5,
+                    "console_http_path": "/",
+                    "console_http_port": 80,
+                    "console_resolution": "1024x768",
+                    "console_type": "telnet",
+                    "environment": "NV_ROLE=switch\nNV_HOSTNAME=ACCESS-SW-05\nNV_MGMT_IP=192.168.56.21/24\nNV_BRIDGE=br0:eth1,eth2,eth3,eth4:10.50.0.2/24\nNV_ROUTES=default via 10.50.0.1",
+                    "image": "netvision-node:latest",
+                    "start_command": "/opt/nv/start.sh"
+                },
+                "symbol": ":/symbols/docker_guest.svg",
+                "x": 300,
+                "y": -200,
+                "z": 1
+            },
+            {
+                "compute_id": "vm",
+                "console": 5011,
+                "console_type": "telnet",
+                "first_port_name": null,
+                "label": {
+                    "rotation": 0,
+                    "style": "font-family: TypeWriter;font-size: 10;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
+                    "text": "AP-FLOOR2-01",
+                    "x": 20,
+                    "y": -25
+                },
+                "name": "AP-FLOOR2-01",
+                "node_id": "83a1cd62-d89c-4d47-92dc-79855a8a6046",
+                "node_type": "docker",
+                "port_name_format": "Ethernet{0}",
+                "port_segment_size": 0,
+                "properties": {
+                    "adapters": 3,
+                    "console_http_path": "/",
+                    "console_http_port": 80,
+                    "console_resolution": "1024x768",
+                    "console_type": "telnet",
+                    "environment": "NV_ROLE=switch\nNV_HOSTNAME=AP-FLOOR2-01\nNV_MGMT_IP=192.168.56.22/24\nNV_BRIDGE=br0:eth1,eth2:10.50.1.10/24\nNV_ROUTES=default via 10.50.1.254",
+                    "image": "netvision-node:latest",
+                    "start_command": "/opt/nv/start.sh"
+                },
+                "symbol": ":/symbols/docker_guest.svg",
+                "x": 300,
+                "y": -60,
+                "z": 1
+            },
+            {
+                "compute_id": "vm",
+                "console": 5012,
+                "console_type": "telnet",
+                "first_port_name": null,
+                "label": {
+                    "rotation": 0,
+                    "style": "font-family: TypeWriter;font-size: 10;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
+                    "text": "PC-HQ-01",
+                    "x": 18,
+                    "y": -25
+                },
+                "name": "PC-HQ-01",
+                "node_id": "b16bd0d9-acde-4b1a-a1ed-27228a953da6",
+                "node_type": "vpcs",
+                "port_name_format": "Ethernet{0}",
+                "port_segment_size": 0,
+                "properties": {
+                    "startup_script": "ip 10.30.0.11/24 10.30.0.1\n"
+                },
+                "symbol": ":/symbols/vpcs_guest.svg",
+                "x": -360,
+                "y": -200,
+                "z": 1
+            },
+            {
+                "compute_id": "vm",
+                "console": 5013,
+                "console_type": "telnet",
+                "first_port_name": null,
+                "label": {
+                    "rotation": 0,
+                    "style": "font-family: TypeWriter;font-size: 10;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
+                    "text": "PC-HQ-02",
+                    "x": 18,
+                    "y": -25
+                },
+                "name": "PC-HQ-02",
+                "node_id": "301df38b-27cb-45cb-b7e6-5e90e76238ec",
+                "node_type": "vpcs",
+                "port_name_format": "Ethernet{0}",
+                "port_segment_size": 0,
+                "properties": {
+                    "startup_script": "ip 10.30.0.12/24 10.30.0.1\n"
+                },
+                "symbol": ":/symbols/vpcs_guest.svg",
+                "x": -260,
+                "y": -200,
+                "z": 1
+            },
+            {
+                "compute_id": "vm",
+                "console": 5014,
+                "console_type": "telnet",
+                "first_port_name": null,
+                "label": {
+                    "rotation": 0,
+                    "style": "font-family: TypeWriter;font-size: 10;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
+                    "text": "PC-BR-01",
+                    "x": 18,
+                    "y": -25
+                },
+                "name": "PC-BR-01",
+                "node_id": "087825be-996c-41ff-940e-02c51401624f",
+                "node_type": "vpcs",
+                "port_name_format": "Ethernet{0}",
+                "port_segment_size": 0,
+                "properties": {
+                    "startup_script": "ip 10.50.0.11/24 10.50.0.1\n"
+                },
+                "symbol": ":/symbols/vpcs_guest.svg",
+                "x": 480,
+                "y": -200,
+                "z": 1
+            },
+            {
+                "compute_id": "vm",
+                "console": 5015,
+                "console_type": "telnet",
+                "first_port_name": null,
+                "label": {
+                    "rotation": 0,
+                    "style": "font-family: TypeWriter;font-size: 10;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
+                    "text": "PC-BR-02",
+                    "x": 18,
+                    "y": -25
+                },
+                "name": "PC-BR-02",
+                "node_id": "317cd822-b3f9-4403-be62-4b712323ace0",
+                "node_type": "vpcs",
+                "port_name_format": "Ethernet{0}",
+                "port_segment_size": 0,
+                "properties": {
+                    "startup_script": "ip 10.50.0.12/24 10.50.0.1\n"
+                },
+                "symbol": ":/symbols/vpcs_guest.svg",
+                "x": 580,
+                "y": -200,
+                "z": 1
+            },
+            {
+                "compute_id": "vm",
+                "console": 5016,
+                "console_type": "telnet",
+                "first_port_name": null,
+                "label": {
+                    "rotation": 0,
+                    "style": "font-family: TypeWriter;font-size: 10;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
+                    "text": "PC-WIFI-01",
+                    "x": 18,
+                    "y": -25
+                },
+                "name": "PC-WIFI-01",
+                "node_id": "28e8de3a-cf79-4131-b48d-63f04822416d",
+                "node_type": "vpcs",
+                "port_name_format": "Ethernet{0}",
+                "port_segment_size": 0,
+                "properties": {
+                    "startup_script": "ip 10.50.1.21/24 10.50.1.254\n"
+                },
+                "symbol": ":/symbols/vpcs_guest.svg",
+                "x": 480,
+                "y": -60,
+                "z": 1
+            },
+            {
+                "compute_id": "vm",
+                "console": null,
+                "console_type": "none",
+                "first_port_name": null,
+                "label": {
+                    "rotation": 0,
+                    "style": "font-family: TypeWriter;font-size: 10;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
+                    "text": "MGMT-SW",
+                    "x": 20,
+                    "y": -25
+                },
+                "name": "MGMT-SW",
+                "node_id": "9acb04b2-3fe5-4ce5-96fa-5d448c19be9d",
+                "node_type": "ethernet_switch",
+                "port_name_format": "Ethernet{0}",
+                "port_segment_size": 0,
+                "properties": {
+                    "ports_mapping": [
+                        {
+                            "name": "Ethernet0",
+                            "port_number": 0,
+                            "type": "access",
+                            "vlan": 1
+                        },
+                        {
+                            "name": "Ethernet1",
+                            "port_number": 1,
+                            "type": "access",
+                            "vlan": 1
+                        },
+                        {
+                            "name": "Ethernet2",
+                            "port_number": 2,
+                            "type": "access",
+                            "vlan": 1
+                        },
+                        {
+                            "name": "Ethernet3",
+                            "port_number": 3,
+                            "type": "access",
+                            "vlan": 1
+                        },
+                        {
+                            "name": "Ethernet4",
+                            "port_number": 4,
+                            "type": "access",
+                            "vlan": 1
+                        },
+                        {
+                            "name": "Ethernet5",
+                            "port_number": 5,
+                            "type": "access",
+                            "vlan": 1
+                        },
+                        {
+                            "name": "Ethernet6",
+                            "port_number": 6,
+                            "type": "access",
+                            "vlan": 1
+                        },
+                        {
+                            "name": "Ethernet7",
+                            "port_number": 7,
+                            "type": "access",
+                            "vlan": 1
+                        },
+                        {
+                            "name": "Ethernet8",
+                            "port_number": 8,
+                            "type": "access",
+                            "vlan": 1
+                        },
+                        {
+                            "name": "Ethernet9",
+                            "port_number": 9,
+                            "type": "access",
+                            "vlan": 1
+                        },
+                        {
+                            "name": "Ethernet10",
+                            "port_number": 10,
+                            "type": "access",
+                            "vlan": 1
+                        },
+                        {
+                            "name": "Ethernet11",
+                            "port_number": 11,
+                            "type": "access",
+                            "vlan": 1
+                        },
+                        {
+                            "name": "Ethernet12",
+                            "port_number": 12,
+                            "type": "access",
+                            "vlan": 1
+                        },
+                        {
+                            "name": "Ethernet13",
+                            "port_number": 13,
+                            "type": "access",
+                            "vlan": 1
+                        },
+                        {
+                            "name": "Ethernet14",
+                            "port_number": 14,
+                            "type": "access",
+                            "vlan": 1
+                        },
+                        {
+                            "name": "Ethernet15",
+                            "port_number": 15,
+                            "type": "access",
+                            "vlan": 1
+                        }
+                    ]
+                },
+                "symbol": ":/symbols/ethernet_switch.svg",
+                "x": 0,
+                "y": -760,
+                "z": 1
+            },
+            {
+                "compute_id": "vm",
+                "console": null,
+                "console_type": "none",
+                "first_port_name": null,
+                "label": {
+                    "rotation": 0,
+                    "style": "font-family: TypeWriter;font-size: 10;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
+                    "text": "Host-only (VM NIC)",
+                    "x": 20,
+                    "y": -25
+                },
+                "name": "CLOUD-HOSTONLY",
+                "node_id": "8982faae-3ede-4ea4-b47a-3a0f94cd56cd",
+                "node_type": "cloud",
+                "port_name_format": "Ethernet{0}",
+                "port_segment_size": 0,
+                "properties": {
+                    "interfaces": [],
+                    "ports_mapping": [
+                        {
+                            "interface": "eth0",
+                            "name": "Ethernet0 (eth0)",
+                            "port_number": 0,
+                            "type": "tap"
+                        },
+                        {
+                            "interface": "eth1",
+                            "name": "Ethernet1 (eth1)",
+                            "port_number": 1,
+                            "type": "tap"
+                        }
+                    ]
+                },
+                "symbol": ":/symbols/cloud.svg",
+                "x": 300,
+                "y": -760,
+                "z": 1
+            }
+        ]
+    },
+    "type": "topology",
+    "variables": null,
+    "version": "2.2.61",
+    "zoom": 100
+}

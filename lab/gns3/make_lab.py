@@ -272,7 +272,7 @@ project = {
     "grid_size": 75,
     "name": PROJ_NAME,
     "project_id": PROJ_ID,
-    "revision": 1,
+    "revision": 9,  # GNS3 2.2.x file format revision; <5 triggers the legacy 1.3 converter (KeyError: platform)
     "scene_height": 1400,
     "scene_width": 2200,
     "show_grid": False,
