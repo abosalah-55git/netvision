@@ -23,7 +23,7 @@ export default function Topology() {
   const up = n && n.uplink ? byId[n.uplink] : null;
 
   return (
-    <div className="two-col" style={{ gridTemplateColumns: "2.2fr 1fr" }}>
+    <div className="two-col">
       <div className="card">
         <h3><Icon name="share"/> Interactive network topology
           <span className="pill quality" style={{ marginLeft: "auto" }}>{d.nodes.length} NODES · {d.links.length} LINKS</span></h3>
@@ -86,7 +86,7 @@ export default function Topology() {
                   <span className="pill neutral" style={{ marginLeft: "auto" }}>{n.type.toUpperCase()}</span>
                 </div>
                 <div className="sub">{n.location} · {n.ip}</div>
-                <div className="grid mt" style={{ gridTemplateColumns: "1fr 1fr" }}>
+                <div className="grid mt g2">
                   <div className="kpi"><div className="k-label">CPU</div><div className="k-value">{n.cpu}%</div></div>
                   <div className="kpi"><div className="k-label">MEMORY</div><div className="k-value">{n.mem}%</div></div>
                   <div className="kpi"><div className="k-label">LATENCY / LOSS</div><div className="k-value">{n.lat} ms / {n.loss}%</div></div>

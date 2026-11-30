@@ -37,13 +37,13 @@ export default function Settings() {
     : "No collector sample has arrived in the last five minutes, so the console is showing a clearly-labelled simulation. The moment real samples arrive, the demo stream stops being displayed.";
 
   return (
-    <div className="grid" style={{ gridTemplateColumns: "1fr 1fr" }}>
+    <div className="grid g2">
       <div>
         <div className="card">
           <h3><Icon name="pulse"/> Data source <span style={{ marginLeft: "auto" }}><ModePill mode={d.mode}/></span></h3>
           <div className="sub">The console prefers collected telemetry and only falls back to the demo
             stream when nothing has arrived.</div>
-          <div className="grid mt" style={{ gridTemplateColumns: "1fr 1fr" }}>
+          <div className="grid mt g2">
             <div className="kpi"><div className="k-label">MODE</div>
               <div className="k-value">{MODEI(d.mode).name}</div></div>
             <div className="kpi"><div className="k-label">LAST COLLECTOR SAMPLE</div>
@@ -70,13 +70,13 @@ export default function Settings() {
         <div className="card mt">
           <h3><Icon name="shield"/> Accounts &amp; roles</h3>
           <div className="sub">JWT-issued sessions · admin can acknowledge and resolve, viewer is read-only</div>
-          <table className="dtable mt"><thead><tr><th>USERNAME</th><th>ROLE</th></tr></thead>
+          <div className="tbl-scroll"><table className="dtable mt"><thead><tr><th>USERNAME</th><th>ROLE</th></tr></thead>
             <tbody>
               {d.users.map(u => (
                 <tr key={u.username}><td>{u.username}</td>
                   <td><span className={"pill " + (u.role === "admin" ? "info" : "neutral")}>{u.role}</span></td></tr>
               ))}
-            </tbody></table>
+            </tbody></table></div>
         </div>
       </div>
       <div>
@@ -97,13 +97,13 @@ export default function Settings() {
         <div className="card mt">
           <h3><Icon name="gear"/> Detector configuration</h3>
           <div className="sub">Active rules used by the anomaly detector and the alert engine</div>
-          <table className="dtable mt"><thead><tr><th>RULE</th><th>WARNING</th><th>CRITICAL</th></tr></thead>
+          <div className="tbl-scroll"><table className="dtable mt"><thead><tr><th>RULE</th><th>WARNING</th><th>CRITICAL</th></tr></thead>
             <tbody>
               {d.rules.map(r => (
                 <tr key={r.label}><td>{r.label}</td><td>{r.warn} {r.unit}</td><td>{r.crit} {r.unit}</td></tr>
               ))}
               <tr><td>Anomaly deviation</td><td>2.8σ warning</td><td>4.0σ critical</td></tr>
-            </tbody></table>
+            </tbody></table></div>
         </div>
       </div>
     </div>

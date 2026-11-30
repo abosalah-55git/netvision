@@ -22,7 +22,7 @@ export default function Monitoring() {
             </span>
           ))}
         </div>
-        <div className="stat-grid mt" style={{ gridTemplateColumns: "repeat(4,1fr)" }}>
+        <div className="grid mt g4">
           <div className="stat"><div className="s-label">INBOUND (RX)</div><div className="s-value" style={{ color: "var(--cyan)" }}>{d.rx_now} Gbps</div></div>
           <div className="stat"><div className="s-label">OUTBOUND (TX)</div><div className="s-value" style={{ color: "var(--purple)" }}>{d.tx_now} Gbps</div></div>
           <div className="stat"><div className="s-label">TOTAL THROUGHPUT</div><div className="s-value" style={{ color: "var(--green)" }}>{(d.rx_now + d.tx_now).toFixed(2)} Gbps</div></div>
@@ -61,7 +61,7 @@ export default function Monitoring() {
           <div className="card mt">
             <h3><Icon name="trend"/> Forecast checkpoint</h3>
             <div className="sub">Projected 30 minutes ahead from the same series</div>
-            <div className="grid mt" style={{ gridTemplateColumns: "1fr 1fr" }}>
+            <div className="grid mt g2">
               <div className="kpi"><div className="k-label">PROJECTED THROUGHPUT</div>
                 <div className="k-value cyan">{fmtMbps(d.forecast.projected)}</div></div>
               <div className="kpi"><div className="k-label">TIME TO SATURATION</div>
@@ -74,7 +74,7 @@ export default function Monitoring() {
       <div className="card mt">
         <h3><Icon name="server"/> Interface statistics</h3>
         <div className="sub">Highest utilization first · per monitored interface</div>
-        <table className="dtable mt"><thead><tr>
+        <div className="tbl-scroll"><table className="dtable mt"><thead><tr>
           <th>DEVICE</th><th>INTERFACE</th><th>SPEED</th><th>STATE</th><th>UTILIZATION</th><th>RATE</th><th>ERRORS</th>
         </tr></thead><tbody>
           {d.interfaces.map(r => (
@@ -82,7 +82,7 @@ export default function Monitoring() {
               <td><span className={"pill " + (r.state === "Congested" ? "warning" : "live")}>{r.state}</span></td>
               <td>{r.util}%</td><td>{fmtMbps(r.rate)}</td><td>{r.errors}</td></tr>
           ))}
-        </tbody></table>
+        </tbody></table></div>
       </div>
     </>
   );

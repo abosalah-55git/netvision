@@ -44,7 +44,7 @@ export default function Anomalies() {
           <span className={"pill " + MODEI(d.mode).cls}>{MODEI(d.mode).data}</span>
         </div>
       </div>
-      <div className="two-col mt" style={{ gridTemplateColumns: "1fr 1.4fr" }}>
+      <div className="two-col mt">
         <div className="card">
           <h3><Icon name="pulse"/> {list.length} detected signals</h3>
           <div className="sub">Highest deviation first · select one to inspect</div>
@@ -70,7 +70,7 @@ export default function Anomalies() {
                   <a href="#devices" style={{ marginLeft: "auto", fontSize: "11.5px" }}>Device ↗</a></h3>
                 <div style={{ fontSize: "15px", fontWeight: 650, marginTop: "10px" }}>{cur.metric} anomaly on {cur.device_name}</div>
                 <div className="sub">{cur.ip} · detected {cur.detected_at} · 1 sample = 1 min</div>
-                <div className="grid mt" style={{ gridTemplateColumns: "repeat(3,1fr)" }}>
+                <div className="grid mt g3">
                   <div className="kpi"><div className="k-label">OBSERVED</div>
                     <div className="k-value" style={{ color: "var(--red)" }}>{cur.observed} {cur.unit}</div></div>
                   <div className="kpi"><div className="k-label">EXPECTED (BASELINE)</div>

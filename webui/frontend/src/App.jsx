@@ -28,6 +28,7 @@ export default function App() {
   const [user, setUser] = useState(null);
   const [route, setRoute] = useState(hashRoute());
   const [badges, setBadges] = useState({ unresolved: 0, critical: 0, mode: "demo" });
+  const [navOpen, setNavOpen] = useState(false);
 
   useEffect(() => {
     api("/api/me").then(setUser).catch(() => {});
@@ -51,6 +52,8 @@ export default function App() {
 
   if (!user) return null;
 
+  useEffect(() => { setNavOpen(false); }, [route]);
+
   const Page = PAGES[route];
   const logout = async () => {
     if (window.confirm("Log out of NetVision?")) {
@@ -61,7 +64,8 @@ export default function App() {
 
   return (
     <>
-      <aside className="sidebar">
+      <div className={"nav-backdrop" + (navOpen ? " show" : "")} onClick={() => setNavOpen(false)}></div>
+      <aside className={"sidebar" + (navOpen ? " open" : "")}>
         <div className="brand">
           <svg width="34" height="34" viewBox="0 0 34 34">
             <rect x="1.5" y="1.5" width="31" height="31" rx="9" fill="#0d2233" stroke="#2dd4ee" strokeWidth="1.6"/>
@@ -99,6 +103,12 @@ export default function App() {
       </aside>
       <div className="main">
         <div className="topbar no-print">
+          <button className="icon-btn menu-btn" title="Menu" aria-label="Open navigation"
+                  onClick={() => setNavOpen(v => !v)}>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+              <path d="M4 7h16M4 12h16M4 17h16"/>
+            </svg>
+          </button>
           <div className="page-title">
             <Icon name={NAV_ICON[route]}/>{" "}
             <span style={{ verticalAlign: "3px" }}>{TITLES[route]}</span>{" "}

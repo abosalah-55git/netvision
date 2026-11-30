@@ -86,25 +86,25 @@ export default function Reports({ user }) {
         {d.tab === "performance" && (
           <>
             <b>Average load per device over the window</b>
-            <table>
+            <div className="tbl-scroll"><table>
               <thead><tr><th>DEVICE</th><th>CPU %</th><th>MEMORY %</th><th>LATENCY ms</th><th>LOSS %</th></tr></thead>
               <tbody>{d.rows.map(r => <tr key={r.name}><td>{r.name}</td><td>{r.cpu}</td><td>{r.mem}</td><td>{r.lat}</td><td>{r.loss}</td></tr>)}</tbody>
-            </table>
+            </table></div>
           </>
         )}
         {d.tab === "traffic" && (
           <>
             <b>Average and peak throughput per device</b>
-            <table>
+            <div className="tbl-scroll"><table>
               <thead><tr><th>DEVICE</th><th>RX AVG Mbps</th><th>TX AVG Mbps</th><th>RX PEAK Mbps</th><th>UTIL AVG %</th></tr></thead>
               <tbody>{d.rows.map(r => <tr key={r.name}><td>{r.name}</td><td>{r.rx}</td><td>{r.tx}</td><td>{r.peak}</td><td>{r.util}</td></tr>)}</tbody>
-            </table>
+            </table></div>
           </>
         )}
         {d.tab === "anomalies" && (
           <>
             <b>Z-score signals against each device's rolling baseline</b>
-            <table>
+            <div className="tbl-scroll"><table>
               <thead><tr><th>DEVICE</th><th>METRIC</th><th>OBSERVED</th><th>BASELINE</th><th>DEVIATION</th><th>SEVERITY</th></tr></thead>
               <tbody>
                 {d.signals.length ? d.signals.map((s, i) => (
@@ -112,13 +112,13 @@ export default function Reports({ user }) {
                     <td>{s.expected} {s.unit}</td><td>{s.z}σ</td><td>{s.severity}</td></tr>
                 )) : <tr><td colSpan="6">No signals in the window.</td></tr>}
               </tbody>
-            </table>
+            </table></div>
           </>
         )}
         {d.tab === "incidents" && (
           <>
             <b>Correlated incidents (rules R1–R4)</b>
-            <table>
+            <div className="tbl-scroll"><table>
               <thead><tr><th>DEVICE</th><th>SIGNALS</th><th>TOP HYPOTHESIS</th><th>RULE</th><th>CONFIDENCE</th></tr></thead>
               <tbody>
                 {d.incidents.length ? d.incidents.map((x, i) => (
@@ -127,23 +127,23 @@ export default function Reports({ user }) {
                     <td>{x.proposals[0].confidence}%</td></tr>
                 )) : <tr><td colSpan="5">No open incidents.</td></tr>}
               </tbody>
-            </table>
+            </table></div>
           </>
         )}
         {d.tab === "predictive" && (
           <>
             <b>Short-horizon forecast (least squares on {d.forecast.samples} samples)</b>
-            <table>
+            <div className="tbl-scroll"><table>
               <thead><tr><th>HORIZON</th><th>PROJECTED AGGREGATE RX</th><th>95% BAND</th></tr></thead>
               <tbody>
                 <tr><td>+10 min</td><td>{fmtMbps(d.forecast.projected)}</td><td>± {Math.round(d.forecast.band)} Mbps</td></tr>
                 <tr><td>+30 min</td><td>{fmtMbps(d.forecast.projected)}</td><td>± {Math.round(d.forecast.band)} Mbps</td></tr>
               </tbody>
-            </table>
+            </table></div>
             <p style={{ fontSize: "12px", marginTop: "10px", color: "#5b6b85" }}>Growth rate +{d.forecast.growth_mbps_h} Mbps/h ·
               model fit {d.forecast.model_fit}%</p>
             <b style={{ display: "block", marginTop: "16px" }}>Device utilization projection</b>
-            <table>
+            <div className="tbl-scroll"><table>
               <thead><tr><th>DEVICE</th><th>CURRENT %</th><th>PROJECTED % (+{d.forecast.horizon}m)</th><th>ETA TO 85%</th></tr></thead>
               <tbody>
                 {d.forecast.saturation.map(s => (
@@ -151,7 +151,7 @@ export default function Reports({ user }) {
                     <td>{s.projected}</td><td>{s.eta_85 ? "~" + Math.round(s.eta_85) + " min" : "not in horizon"}</td></tr>
                 ))}
               </tbody>
-            </table>
+            </table></div>
           </>
         )}
       </div>

@@ -51,7 +51,7 @@ export default function Overview() {
             <span className="li"><span className="sw" style={{ background: "var(--cyan)" }}></span>RX inbound</span>
             <span className="li"><span className="sw" style={{ background: "var(--purple)" }}></span>TX outbound</span>
           </div>
-          <div className="grid mt" style={{ gridTemplateColumns: "1fr 1fr 1fr" }}>
+          <div className="grid mt g3">
             <div className="kpi"><div className="k-label">PEAK RX</div><div className="k-value cyan">{fmtMbps(peakRx)}</div></div>
             <div className="kpi"><div className="k-label">PEAK TX</div><div className="k-value purple">{fmtMbps(peakTx)}</div></div>
             <div className="kpi"><div className="k-label">SATURATION ETA</div><div className="k-value green">not projected</div></div>
@@ -69,7 +69,7 @@ export default function Overview() {
               </div>
             ))}
           </div>
-          <div className="grid mt" style={{ gridTemplateColumns: "1fr 1fr" }}>
+          <div className="grid mt g2">
             <div className="kpi"><div className="k-label">CPU LOAD AVG</div><div className="k-value purple">{d.cpu_avg}%</div></div>
             <div className="kpi"><div className="k-label">AVG LATENCY</div><div className="k-value" style={{ color: "var(--cyan)" }}>{d.lat_avg} ms</div></div>
           </div>

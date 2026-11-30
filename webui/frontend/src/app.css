@@ -18,7 +18,8 @@
   font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
 }
 html, body { height: 100%; }
-body { background: var(--bg); color: var(--text); font-size: 14px; }
+body { background: var(--bg); color: var(--text); font-size: 14px; overflow-x: hidden; }
+img, svg, canvas, video, table { max-width: 100%; }
 a { color: var(--cyan); text-decoration: none; }
 button { font-family: inherit; }
 
@@ -294,6 +295,58 @@ ol.steps { margin-left: 18px; color: #9fb0ca; font-size: 12px; line-height: 1.9;
   .sidebar, .topbar, .no-print { display: none !important; }
   .main { margin: 0; }
   .paper { border-radius: 0; }
+}
+
+/* ---------------- responsive helpers ---------------- */
+.grid.g2 { grid-template-columns: repeat(2, 1fr); }
+.grid.g3 { grid-template-columns: repeat(3, 1fr); }
+.grid.g4 { grid-template-columns: repeat(4, 1fr); }
+.tbl-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.tbl-scroll .dtable, .tbl-scroll table { min-width: 560px; }
+.card, .stat, .kpi, .dev-card, .paper { min-width: 0; }
+.menu-btn { display: none; }
+.nav-backdrop { display: none; }
+
+/* tablets and small laptops */
+@media (max-width: 1100px) {
+  .stat-grid { grid-template-columns: repeat(3, 1fr); }
+  .dev-grid { grid-template-columns: repeat(2, 1fr); }
+  .two-col, .three-col { grid-template-columns: 1fr; }
+  .grid.g4 { grid-template-columns: repeat(2, 1fr); }
+  .paper .p-stats { grid-template-columns: repeat(3, 1fr); }
+}
+
+/* phones and narrow tablets: sidebar goes off-canvas behind a hamburger */
+@media (max-width: 900px) {
+  .sidebar { transform: translateX(-105%); transition: transform .22s ease;
+    box-shadow: none; z-index: 40; }
+  .sidebar.open { transform: translateX(0);
+    box-shadow: 24px 0 60px rgba(0,0,0,.55); }
+  .nav-backdrop { display: block; position: fixed; inset: 0; z-index: 30;
+    background: rgba(4,8,18,.6); opacity: 0; pointer-events: none;
+    transition: opacity .22s ease; }
+  .nav-backdrop.show { opacity: 1; pointer-events: auto; }
+  .main { margin-left: 0; }
+  .menu-btn { display: inline-flex; flex: none; }
+  .topbar { padding: 12px 14px; gap: 10px; }
+  .topbar .page-title { font-size: 15px; }
+  .topbar .page-title .crumb { display: none; }
+  .page { padding: 16px 14px 32px; }
+  .banner { flex-wrap: wrap; }
+}
+
+/* phones */
+@media (max-width: 640px) {
+  .stat-grid { grid-template-columns: repeat(2, 1fr); }
+  .dev-grid { grid-template-columns: 1fr; }
+  .dev-metrics { grid-template-columns: repeat(2, 1fr); }
+  .grid.g3 { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .paper { padding: 20px 16px; }
+  .paper .p-stats { grid-template-columns: repeat(2, 1fr); }
+  .hbar-row { grid-template-columns: 92px 1fr 62px; }
+  .toolbar input[type=search] { min-width: 0; flex: 1 1 100%; }
+  .stat .s-value { font-size: 22px; }
+  .alert-card .a-actions { margin-left: 0; width: 100%; }
 }
 
 /* topology link flow animation (was injected into the SVG by the legacy app) */

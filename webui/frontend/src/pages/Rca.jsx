@@ -24,7 +24,7 @@ export default function Rca() {
         <div className="sub">Signals are correlated per device and per shared upstream segment. Every
           proposal below is a possible cause with its evidence — never a statement of certainty.</div>
       </div>
-      <div className="two-col mt" style={{ gridTemplateColumns: "1fr 1.6fr" }}>
+      <div className="two-col mt">
         <div className="card">
           <h3><Icon name="branch"/> Open incidents</h3>
           <div className="sub">Ranked by signal severity</div>
@@ -53,7 +53,7 @@ export default function Rca() {
                 {x.device_name} is showing {x.signals} correlated deviation{x.signals > 1 ? "s" : ""}</div>
               <div className="sub">Metrics moved outside their baselines in the same sampling window. The
                 proposals below are hypotheses ranked by how much evidence supports them.</div>
-              <div className="grid mt" style={{ gridTemplateColumns: "repeat(3,1fr)" }}>
+              <div className="grid mt g3">
                 <div className="kpi"><div className="k-label">AFFECTED INTERFACES</div><div className="k-value">{x.interfaces}</div></div>
                 <div className="kpi"><div className="k-label">IP ADDRESS</div><div className="k-value">{x.ip}</div></div>
                 <div className="kpi"><div className="k-label">CURRENT STATUS</div>

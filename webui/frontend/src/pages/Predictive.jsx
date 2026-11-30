@@ -49,7 +49,7 @@ export default function Predictive() {
             ))}
           </div>
         </div>
-        <div className="grid mt" style={{ gridTemplateColumns: "repeat(4,1fr)" }}>
+        <div className="grid mt g4">
           <div className="kpi"><div className="k-label">GROWTH RATE</div>
             <div className="k-value" style={{ color: "var(--amber)" }}>{d.growth_mbps_h >= 0 ? "+" : ""}{d.growth_mbps_h} <span style={{ fontSize: "11px" }}>Mbps/h</span></div></div>
           <div className="kpi"><div className="k-label">PROJECTED +{d.horizon}M</div>
@@ -77,7 +77,7 @@ export default function Predictive() {
             <span className="li"><span className="sw" style={{ background: "var(--purple)", backgroundImage: "linear-gradient(90deg,var(--purple) 50%,transparent 50%)" }}></span>Projected throughput</span>
             <span className="li"><span className="sw" style={{ background: "rgba(139,140,248,.3)" }}></span>forecast starts here</span>
           </div>
-          <div className="grid mt" style={{ gridTemplateColumns: "repeat(4,1fr)" }}>
+          <div className="grid mt g4">
             <div className="kpi"><div className="k-label">LAST MEASURED</div><div className="k-value cyan">{fmtMbps(d.last)}</div></div>
             <div className="kpi"><div className="k-label">TREND (LAST 6 SAMPLES)</div><div className="k-value" style={{ color: "var(--amber)" }}>{d.trend_6 >= 0 ? "+" : ""}{d.trend_6} Mbps</div></div>
             <div className="kpi"><div className="k-label">BAND WIDTH AT +{d.horizon}M</div><div className="k-value">± {Math.round(d.band)} Mbps</div></div>
