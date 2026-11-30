@@ -507,7 +507,7 @@ async def login_page():
 async def index(request: Request):
     if not current_user(request):
         return RedirectResponse("/login")
-    return FileResponse(os.path.join(BASE, "static", "index.html"))
+    return FileResponse(os.path.join(BASE, "static", "console", "index.html"))
 
 
 app.mount("/static", StaticFiles(directory=os.path.join(BASE, "static")),

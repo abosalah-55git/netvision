@@ -6,3 +6,6 @@ __pycache__/
 node_modules/
 .DS_Store
 data/raw/
+webui/frontend/node_modules/
+webui/frontend/dist/
+webui/static/console/
