@@ -1,0 +1,99 @@
+# NetVision - Level 1 to 3 full stack + web console
+# Run:  docker compose up -d
+# Then open the NetVision console on http://localhost:8080  (admin / netvision)
+# Grafana stays available on http://localhost:3000 (admin / netvision)
+
+services:
+
+  # The NetVision web console: login, dashboard, topology, devices,
+  # predictive analytics, anomaly detection, RCA, alerts, reports, settings.
+  # Prefers live SNMP telemetry from Prometheus; falls back to a labelled
+  # demo simulation until the GNS3 lab (or the bundled demo switch) reports.
+  webui:
+    build: ./webui
+    container_name: netvision-webui
+    environment:
+      - PROMETHEUS_URL=http://prometheus:9090
+      - NV_ADMIN_USER=${NV_ADMIN_USER:-admin}
+      - NV_ADMIN_PASSWORD=${NV_ADMIN_PASSWORD:-netvision}
+      - NV_VIEWER_USER=${NV_VIEWER_USER:-viewer}
+      - NV_VIEWER_PASSWORD=${NV_VIEWER_PASSWORD:-netvision}
+    ports:
+      - "8081:8080"
+    depends_on:
+      - prometheus
+    restart: unless-stopped
+
+  prometheus:
+    image: prom/prometheus:v2.53.0
+    container_name: netvision-prometheus
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml
+      - prometheus_data:/prometheus
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.retention.time=30d'
+    ports:
+      - "9090:9090"
+    restart: unless-stopped
+
+  # Reads SNMP metrics from real switches / routers / servers.
+  # The image ships a ready-made snmp.yml (module: if_mib, auth: public_v2).
+  snmp_exporter:
+    image: prom/snmp-exporter:v0.26.0
+    container_name: netvision-snmp-exporter
+    ports:
+      - "9116:9116"
+    restart: unless-stopped
+
+  # DEMO MODE: a fake switch that exposes the same metric names as snmp_exporter.
+  # Lets the whole system run with zero hardware. Safe to delete in the real lab.
+  simulator:
+    build: ./collector
+    container_name: netvision-simulator
+    ports:
+      - "9100:9100"
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:11.1.0
+    container_name: netvision-grafana
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=netvision
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning
+      - ./grafana/dashboards:/var/lib/grafana/dashboards
+      - grafana_data:/var/lib/grafana
+    ports:
+      - "3000:3000"
+    depends_on:
+      - prometheus
+    restart: unless-stopped
+
+  # Levels 2 + 3: anomaly detection (Isolation Forest) and forecasting (Prophet).
+  # Exposes its own metrics on :8000 so Grafana can graph anomalies and forecasts.
+  ml:
+    build: ./ml
+    container_name: netvision-ml
+    environment:
+      - PROMETHEUS_URL=http://prometheus:9090
+      - QUERY=rate(ifHCInOctets{instance="demo-switch"}[5m]) * 8
+      - INTERVAL_SECONDS=30
+      # Alerting (optional): fill these in to get Telegram / email alerts
+      - TELEGRAM_BOT_TOKEN=${TELEGRAM_BOT_TOKEN:-}
+      - TELEGRAM_CHAT_ID=${TELEGRAM_CHAT_ID:-}
+      - ALERT_EMAIL_TO=${ALERT_EMAIL_TO:-}
+      - SMTP_HOST=${SMTP_HOST:-}
+      - SMTP_USER=${SMTP_USER:-}
+      - SMTP_PASS=${SMTP_PASS:-}
+    ports:
+      - "8000:8000"
+    depends_on:
+      - prometheus
+      - simulator
+    restart: unless-stopped
+
+volumes:
+  prometheus_data:
+  grafana_data:

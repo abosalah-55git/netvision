@@ -1,0 +1,515 @@
+"""
+NetVision web console - FastAPI backend
+========================================
+Serves the console (login first, then the dashboard) and a JSON API the
+frontend polls. Auth is a signed JWT-style token (HMAC-SHA256) with two
+roles: admin (can acknowledge/resolve alerts, add devices) and viewer
+(read-only). Default users, overridable by env:
+
+  admin  / netvision   (role: admin)
+  viewer / netvision   (role: viewer)
+
+The console prefers live telemetry: a background thread asks Prometheus
+for the SNMP demo-switch rates and the ML service gauges. When fresh
+samples exist, CORE-SW-01 switches to live data and the banner leaves
+demo mode. Otherwise everything is clearly-labelled simulation.
+"""
+
+import base64
+import hashlib
+import hmac
+import json
+import os
+import threading
+import time
+import urllib.parse
+import urllib.request
+
+from fastapi import FastAPI, Request
+from fastapi.responses import (FileResponse, JSONResponse, RedirectResponse,
+                               PlainTextResponse)
+from fastapi.staticfiles import StaticFiles
+
+from simulator import Engine, FLEET, LINKS, RULES, TICK_SECONDS
+
+BASE = os.path.dirname(os.path.abspath(__file__))
+SECRET = os.getenv("NV_SECRET", "netvision-console-secret")
+USERS = {
+    os.getenv("NV_ADMIN_USER", "admin"): dict(
+        password=os.getenv("NV_ADMIN_PASSWORD", "netvision"), role="admin"),
+    os.getenv("NV_VIEWER_USER", "viewer"): dict(
+        password=os.getenv("NV_VIEWER_PASSWORD", "netvision"), role="viewer"),
+}
+PROMETHEUS_URL = os.getenv("PROMETHEUS_URL", "http://prometheus:9090")
+TOKEN_TTL = 12 * 3600
+
+engine = Engine()
+app = FastAPI(title="NetVision Console", docs_url=None, redoc_url=None,
+              openapi_url=None)
+
+
+# --------------------------------------------------------------------- auth
+def _b64(data: bytes) -> str:
+    return base64.urlsafe_b64encode(data).rstrip(b"=").decode()
+
+
+def make_token(username: str, role: str) -> str:
+    header = _b64(json.dumps({"alg": "HS256", "typ": "JWT"}).encode())
+    payload = _b64(json.dumps(
+        {"sub": username, "role": role,
+         "exp": int(time.time()) + TOKEN_TTL}).encode())
+    sig = _b64(hmac.new(SECRET.encode(),
+                        f"{header}.{payload}".encode(),
+                        hashlib.sha256).digest())
+    return f"{header}.{payload}.{sig}"
+
+
+def read_token(token: str):
+    try:
+        header, payload, sig = token.split(".")
+        good = _b64(hmac.new(SECRET.encode(),
+                             f"{header}.{payload}".encode(),
+                             hashlib.sha256).digest())
+        if not hmac.compare_digest(sig, good):
+            return None
+        data = json.loads(base64.urlsafe_b64decode(payload + "=="))
+        if data.get("exp", 0) < time.time():
+            return None
+        return data
+    except Exception:
+        return None
+
+
+def current_user(request: Request):
+    token = request.cookies.get("nv_token", "")
+    return read_token(token)
+
+
+def require_user(request: Request):
+    user = current_user(request)
+    if not user:
+        return None
+    return user
+
+
+# ------------------------------------------------------- live SNMP bridging
+def prometheus_query(q: str):
+    """Instant query -> list of (instance, value), or None on failure."""
+    url = f"{PROMETHEUS_URL}/api/v1/query?query=" \
+          + urllib.parse.quote(q)
+    try:
+        with urllib.request.urlopen(url, timeout=3) as resp:
+            data = json.load(resp)
+        result = data.get("data", {}).get("result", [])
+        return [(r.get("metric", {}).get("instance", ""),
+                 float(r["value"][1])) for r in result]
+    except Exception:
+        return None
+
+
+def prometheus_scalar(q: str):
+    rows = prometheus_query(q)
+    if not rows:
+        return None
+    return rows[0][1]
+
+
+def bridge_loop():
+    """Poll Prometheus for live SNMP telemetry. Every instance whose name or
+    IP matches an inventory device feeds that device real RX/TX (the GNS3 lab
+    later, the demo switch today). Any fresh sample flips the console to live."""
+    while True:
+        rx_rows = prometheus_query(
+            'sum by (instance) (rate(ifHCInOctets[2m])) * 8')
+        tx_rows = prometheus_query(
+            'sum by (instance) (rate(ifHCOutOctets[2m])) * 8')
+        an = prometheus_scalar('netvision_anomaly_detected')
+        fc = prometheus_scalar('netvision_forecast_bps')
+        with engine.lock:
+            if rx_rows:
+                tx_map = {inst: v for inst, v in (tx_rows or [])}
+                engine.live.update(mode="live", last_sample=time.time(),
+                                   anomaly=int(an or 0),
+                                   forecast_bps=fc or 0.0)
+                engine.live["rx_bps"] = sum(v for _, v in rx_rows)
+                engine.live["tx_bps"] = sum(tx_map.values())
+                for inst, bps in rx_rows:
+                    ip = inst.split(":")[0]
+                    dev = next((d for d in engine.devices.values()
+                                if d.meta["ip"] == ip), None)
+                    if dev is None and inst == "demo-switch":
+                        dev = engine.devices.get("core-sw-01")
+                    if dev is not None and dev.samples:
+                        s = dev.samples[-1]
+                        s["rx"] = round(bps / 1e6, 1)
+                        s["tx"] = round(tx_map.get(inst, 0.0) / 1e6, 1)
+            else:
+                stale = (engine.live["last_sample"] is None
+                         or time.time() - engine.live["last_sample"] > 300)
+                if stale:
+                    engine.live["mode"] = "demo"
+        time.sleep(15)
+
+
+# --------------------------------------------------------------- API routes
+@app.post("/api/login")
+async def login(request: Request):
+    body = await request.json()
+    username = str(body.get("username", "")).strip()
+    password = str(body.get("password", ""))
+    record = USERS.get(username)
+    if not record or not hmac.compare_digest(record["password"], password):
+        return JSONResponse({"error": "Invalid username or password"},
+                            status_code=401)
+    token = make_token(username, record["role"])
+    resp = JSONResponse({"ok": True, "username": username,
+                         "role": record["role"]})
+    resp.set_cookie("nv_token", token, httponly=True, samesite="lax",
+                    max_age=TOKEN_TTL)
+    return resp
+
+
+@app.get("/dev-login")
+async def dev_login(u: str = "", p: str = ""):
+    """Headless-testing shortcut; only exists when NV_DEV_LOGIN=1."""
+    if os.getenv("NV_DEV_LOGIN") != "1":
+        return JSONResponse({"error": "disabled"}, status_code=404)
+    record = USERS.get(u)
+    if not record or record["password"] != p:
+        return JSONResponse({"error": "bad credentials"}, status_code=401)
+    resp = RedirectResponse("/")
+    resp.set_cookie("nv_token", make_token(u, record["role"]),
+                    httponly=True, samesite="lax", max_age=TOKEN_TTL)
+    return resp
+
+
+@app.post("/api/logout")
+async def logout():
+    resp = JSONResponse({"ok": True})
+    resp.delete_cookie("nv_token")
+    return resp
+
+
+@app.get("/api/me")
+async def me(request: Request):
+    user = require_user(request)
+    if not user:
+        return JSONResponse({"error": "auth"}, status_code=401)
+    return {"username": user["sub"], "role": user["role"]}
+
+
+@app.get("/api/overview")
+async def api_overview(request: Request):
+    if not require_user(request):
+        return JSONResponse({"error": "auth"}, status_code=401)
+    with engine.lock:
+        return engine.overview()
+
+
+@app.get("/api/monitoring")
+async def api_monitoring(request: Request, points: int = 60):
+    if not require_user(request):
+        return JSONResponse({"error": "auth"}, status_code=401)
+    points = max(10, min(points, 120))
+    with engine.lock:
+        online = [d for d in engine.devices.values() if d.cur and d.cur["up"]]
+        rx = engine.agg_series("rx", points)
+        tx = engine.agg_series("tx", points)
+        utils = []
+        m = min(len(d.samples) for d in online) if online else 0
+        m = min(m, points)
+        for k in range(-m, 0):
+            vals = [d.samples[k]["util"] for d in online]
+            utils.append(round(sum(vals) / len(vals), 1))
+        rows = []
+        for d in online:
+            s = d.cur
+            rows.append(dict(device=d.meta["name"], iface="Gi0/1"
+                             if d.meta["type"] in ("Router", "Switch")
+                             else "eth0",
+                             speed="1G" if d.meta["cap"] <= 1000 else "10G",
+                             state="Congested" if s["util"] >= 85 else "Up",
+                             util=s["util"], rate=round(s["rx"], 1),
+                             errors=0))
+        rows.sort(key=lambda r: -r["util"])
+        fc = engine.forecast(30)
+        strip = [dict(name=d.meta["name"], util=d.cur["util"],
+                      rx=round(d.cur["rx"])) for d in
+                 sorted(online, key=lambda x: -x.cur["util"])[:4]]
+        return dict(mode=engine.live["mode"], strip=strip,
+                    rx=rx, tx=tx, util=utils,
+                    rx_now=round(rx[-1] / 1000, 2) if rx else 0,
+                    tx_now=round(tx[-1] / 1000, 2) if tx else 0,
+                    util_now=utils[-1] if utils else 0,
+                    interfaces=rows[:8], forecast=fc,
+                    live=engine.live)
+
+
+@app.get("/api/topology")
+async def api_topology(request: Request):
+    if not require_user(request):
+        return JSONResponse({"error": "auth"}, status_code=401)
+    with engine.lock:
+        nodes = []
+        for d in engine.devices.values():
+            s = d.cur or {}
+            nodes.append(dict(id=d.id, name=d.meta["name"], ip=d.meta["ip"],
+                              type=d.meta["type"],
+                              location=d.meta["location"],
+                              state=engine.device_state(d),
+                              util=s.get("util", 0),
+                              cpu=s.get("cpu", 0), mem=s.get("mem", 0),
+                              lat=s.get("lat", 0), loss=s.get("loss", 0),
+                              rx=s.get("rx", 0), tx=s.get("tx", 0),
+                              protocols=d.meta["protocols"],
+                              uplink=d.meta.get("uplink")))
+        links = [dict(a=a, b=b,
+                      util=round((engine.devices[a].cur or {}).get("util", 0)
+                                 if a in engine.devices else 0, 1))
+                 for a, b in LINKS]
+        return dict(nodes=nodes, links=links)
+
+
+@app.get("/api/devices")
+async def api_devices(request: Request):
+    if not require_user(request):
+        return JSONResponse({"error": "auth"}, status_code=401)
+    with engine.lock:
+        out = []
+        for d in engine.devices.values():
+            s = d.cur or {}
+            out.append(dict(
+                id=d.id, name=d.meta["name"], ip=d.meta["ip"],
+                type=d.meta["type"], location=d.meta["location"],
+                protocols=d.meta["protocols"], uplink=d.meta.get("uplink"),
+                state=engine.device_state(d),
+                cpu=s.get("cpu", 0), mem=s.get("mem", 0),
+                lat=s.get("lat", 0), rx=s.get("rx", 0),
+                live=bool(d.meta.get("live"))
+                and engine.live["mode"] == "live"))
+        return dict(mode=engine.live["mode"], devices=out)
+
+
+@app.get("/api/predictive")
+async def api_predictive(request: Request, horizon: int = 30):
+    if not require_user(request):
+        return JSONResponse({"error": "auth"}, status_code=401)
+    horizon = 30 if horizon not in (10, 20, 30) else horizon
+    with engine.lock:
+        fc = engine.forecast(horizon)
+        fc["mode"] = engine.live["mode"]
+        fc["live_forecast_bps"] = engine.live["forecast_bps"]
+        return fc
+
+
+@app.get("/api/anomalies")
+async def api_anomalies(request: Request):
+    if not require_user(request):
+        return JSONResponse({"error": "auth"}, status_code=401)
+    with engine.lock:
+        signals = engine.anomalies()
+        devs = len({s["device"] for s in signals})
+        return dict(mode=engine.live["mode"], signals=signals,
+                    devices_affected=devs, baseline_window=60,
+                    counts=dict(
+                        critical=len([s for s in signals
+                                      if s["severity"] == "critical"]),
+                        warning=len([s for s in signals
+                                     if s["severity"] == "warning"]),
+                        info=len([s for s in signals
+                                  if s["severity"] == "info"])),
+                    live_anomaly=engine.live["anomaly"])
+
+
+@app.get("/api/rca")
+async def api_rca(request: Request):
+    if not require_user(request):
+        return JSONResponse({"error": "auth"}, status_code=401)
+    with engine.lock:
+        return dict(mode=engine.live["mode"], incidents=engine.incidents())
+
+
+@app.get("/api/alerts")
+async def api_alerts(request: Request):
+    if not require_user(request):
+        return JSONResponse({"error": "auth"}, status_code=401)
+    with engine.lock:
+        alerts = list(reversed(engine.alerts[-120:]))
+        return dict(mode=engine.live["mode"], alerts=alerts,
+                    unresolved=len([a for a in engine.alerts
+                                    if a["state"] == "open"]),
+                    critical=len([a for a in engine.alerts
+                                  if a["state"] == "open"
+                                  and a["severity"] == "critical"]),
+                    resolved=len([a for a in engine.alerts
+                                  if a["state"] == "resolved"]))
+
+
+@app.post("/api/alerts/{alert_id}/ack")
+async def api_ack(alert_id: int, request: Request):
+    user = require_user(request)
+    if not user:
+        return JSONResponse({"error": "auth"}, status_code=401)
+    if user["role"] != "admin":
+        return JSONResponse({"error": "viewer role is read-only"},
+                            status_code=403)
+    with engine.lock:
+        for a in engine.alerts:
+            if a["id"] == alert_id and a["state"] == "open":
+                a["state"] = "acknowledged"
+                a["ack_by"] = user["sub"]
+                return {"ok": True}
+    return JSONResponse({"error": "not found"}, status_code=404)
+
+
+@app.post("/api/alerts/{alert_id}/resolve")
+async def api_resolve(alert_id: int, request: Request):
+    user = require_user(request)
+    if not user:
+        return JSONResponse({"error": "auth"}, status_code=401)
+    if user["role"] != "admin":
+        return JSONResponse({"error": "viewer role is read-only"},
+                            status_code=403)
+    with engine.lock:
+        for a in engine.alerts:
+            if a["id"] == alert_id:
+                a["state"] = "resolved"
+                a["resolved_at"] = time.time()
+                engine._open_by_key.pop((a["device"], a["rule"]), None)
+                return {"ok": True}
+    return JSONResponse({"error": "not found"}, status_code=404)
+
+
+@app.get("/api/reports")
+async def api_reports(request: Request, tab: str = "availability",
+                      samples: int = 60):
+    if not require_user(request):
+        return JSONResponse({"error": "auth"}, status_code=401)
+    samples = 60 if samples not in (20, 40, 60) else samples
+    with engine.lock:
+        devs = list(engine.devices.values())
+        online = [d for d in devs if d.cur and d.cur["up"]]
+        window_up = sum(1 for d in devs for s in d.samples[-samples:]
+                        if s["up"])
+        window_total = sum(len(d.samples[-samples:]) for d in devs) or 1
+        data = dict(
+            mode=engine.live["mode"], tab=tab, samples=samples,
+            generated=time.strftime("%-I:%M:%S %p"),
+            window=f"{samples} x 1 min",
+            devices=len(devs), online=len(online),
+            availability=round(window_up / window_total * 100, 2),
+            health=engine.health(),
+            open_alerts=len([a for a in engine.alerts
+                             if a["state"] == "open"]),
+            anomalies=len(engine.anomalies()),
+        )
+        data["status_dist"] = dict(
+            healthy=len([d for d in online
+                         if engine.device_state(d) == "healthy"]),
+            warning=len([d for d in online
+                         if engine.device_state(d) == "warning"]),
+            critical=len([d for d in online
+                          if engine.device_state(d) == "critical"]),
+            offline=len(devs) - len(online))
+        if tab == "performance":
+            data["rows"] = [dict(
+                name=d.meta["name"],
+                cpu=round(sum(s["cpu"] for s in d.samples[-samples:])
+                          / max(len(d.samples[-samples:]), 1), 1),
+                mem=round(sum(s["mem"] for s in d.samples[-samples:])
+                          / max(len(d.samples[-samples:]), 1), 1),
+                lat=round(sum(s["lat"] for s in d.samples[-samples:])
+                          / max(len(d.samples[-samples:]), 1), 1),
+                loss=round(sum(s["loss"] for s in d.samples[-samples:])
+                           / max(len(d.samples[-samples:]), 1), 2))
+                for d in online]
+        elif tab == "traffic":
+            data["rows"] = [dict(
+                name=d.meta["name"],
+                rx=round(sum(s["rx"] for s in d.samples[-samples:])
+                         / max(len(d.samples[-samples:]), 1), 1),
+                tx=round(sum(s["tx"] for s in d.samples[-samples:])
+                         / max(len(d.samples[-samples:]), 1), 1),
+                peak=round(max((s["rx"] for s in d.samples[-samples:]),
+                               default=0), 1),
+                util=round(sum(s["util"] for s in d.samples[-samples:])
+                           / max(len(d.samples[-samples:]), 1), 1))
+                for d in online]
+        elif tab == "anomalies":
+            data["signals"] = engine.anomalies()
+        elif tab == "incidents":
+            data["incidents"] = engine.incidents()
+            data["alerts"] = [a for a in engine.alerts[-samples:]]
+        elif tab == "predictive":
+            data["forecast"] = engine.forecast(30)
+        return data
+
+
+@app.get("/api/reports.csv")
+async def api_reports_csv(request: Request, tab: str = "performance",
+                          samples: int = 60):
+    if not require_user(request):
+        return JSONResponse({"error": "auth"}, status_code=401)
+    samples = 60 if samples not in (20, 40, 60) else samples
+    with engine.lock:
+        online = [d for d in engine.devices.values() if d.cur and d.cur["up"]]
+        lines = ["device,cpu_avg,mem_avg,latency_avg_ms,loss_avg_pct,"
+                 "rx_avg_mbps,tx_avg_mbps,util_avg_pct"]
+        for d in online:
+            w = d.samples[-samples:]
+            n = max(len(w), 1)
+            lines.append(",".join([
+                d.meta["name"],
+                f"{sum(s['cpu'] for s in w) / n:.1f}",
+                f"{sum(s['mem'] for s in w) / n:.1f}",
+                f"{sum(s['lat'] for s in w) / n:.1f}",
+                f"{sum(s['loss'] for s in w) / n:.2f}",
+                f"{sum(s['rx'] for s in w) / n:.1f}",
+                f"{sum(s['tx'] for s in w) / n:.1f}",
+                f"{sum(s['util'] for s in w) / n:.1f}"]))
+        return PlainTextResponse("\n".join(lines),
+                                 media_type="text/csv",
+                                 headers={"Content-Disposition":
+                                          "attachment; filename="
+                                          "netvision-report.csv"})
+
+
+@app.get("/api/settings")
+async def api_settings(request: Request):
+    if not require_user(request):
+        return JSONResponse({"error": "auth"}, status_code=401)
+    with engine.lock:
+        last = engine.live["last_sample"]
+        return dict(
+            mode=engine.live["mode"],
+            last_sample=(time.strftime("%-I:%M:%S %p", time.localtime(last))
+                         if last else "none received"),
+            sample_interval="1 minute per stored sample",
+            devices_monitored=len(engine.devices),
+            tick_seconds=TICK_SECONDS,
+            rules=RULES,
+            users=[{"username": u, "role": r["role"]}
+                   for u, r in USERS.items()])
+
+
+# --------------------------------------------------------------- static app
+@app.get("/login")
+async def login_page():
+    return FileResponse(os.path.join(BASE, "static", "login.html"))
+
+
+@app.get("/")
+async def index(request: Request):
+    if not current_user(request):
+        return RedirectResponse("/login")
+    return FileResponse(os.path.join(BASE, "static", "index.html"))
+
+
+app.mount("/static", StaticFiles(directory=os.path.join(BASE, "static")),
+          name="static")
+
+
+@app.on_event("startup")
+def start_background():
+    threading.Thread(target=engine.run_forever, daemon=True).start()
+    threading.Thread(target=bridge_loop, daemon=True).start()

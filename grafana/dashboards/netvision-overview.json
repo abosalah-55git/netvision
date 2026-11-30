@@ -1,0 +1,113 @@
+{
+  "uid": "netvision-overview",
+  "title": "NetVision - Overview",
+  "tags": ["netvision"],
+  "timezone": "browser",
+  "refresh": "15s",
+  "time": {"from": "now-6h", "to": "now"},
+  "panels": [
+    {
+      "id": 1,
+      "type": "timeseries",
+      "title": "Inbound traffic per interface (bps)",
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 0},
+      "datasource": {"type": "prometheus", "uid": "Prometheus"},
+      "targets": [
+        {
+          "expr": "rate(ifHCInOctets[5m]) * 8",
+          "legendFormat": "{{instance}} {{ifName}} in",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {"unit": "bps"},
+        "overrides": []
+      }
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "Outbound traffic per interface (bps)",
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 0},
+      "datasource": {"type": "prometheus", "uid": "Prometheus"},
+      "targets": [
+        {
+          "expr": "rate(ifHCOutOctets[5m]) * 8",
+          "legendFormat": "{{instance}} {{ifName}} out",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {"unit": "bps"},
+        "overrides": []
+      }
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Interface status (1 = up, 2 = down)",
+      "gridPos": {"h": 6, "w": 8, "x": 0, "y": 8},
+      "datasource": {"type": "prometheus", "uid": "Prometheus"},
+      "targets": [
+        {
+          "expr": "ifOperStatus",
+          "legendFormat": "{{instance}} {{ifName}}",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            {"type": "value", "options": {"1": {"text": "UP", "color": "green"}}},
+            {"type": "value", "options": {"2": {"text": "DOWN", "color": "red"}}}
+          ]
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 4,
+      "type": "timeseries",
+      "title": "Level 2 - Anomaly detection",
+      "gridPos": {"h": 6, "w": 16, "x": 8, "y": 8},
+      "datasource": {"type": "prometheus", "uid": "Prometheus"},
+      "targets": [
+        {
+          "expr": "netvision_anomaly_detected",
+          "legendFormat": "anomaly detected (0/1)",
+          "refId": "A"
+        },
+        {
+          "expr": "netvision_anomaly_score",
+          "legendFormat": "anomaly score",
+          "refId": "B"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "type": "timeseries",
+      "title": "Level 3 - Forecast vs actual (bps)",
+      "gridPos": {"h": 8, "w": 24, "x": 0, "y": 14},
+      "datasource": {"type": "prometheus", "uid": "Prometheus"},
+      "targets": [
+        {
+          "expr": "rate(ifHCInOctets[5m]) * 8",
+          "legendFormat": "actual {{ifName}}",
+          "refId": "A"
+        },
+        {
+          "expr": "netvision_forecast_bps",
+          "legendFormat": "forecast (30 min ahead)",
+          "refId": "B"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {"unit": "bps"},
+        "overrides": []
+      }
+    }
+  ],
+  "schemaVersion": 39,
+  "version": 1
+}

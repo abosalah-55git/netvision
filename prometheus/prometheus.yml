@@ -1,0 +1,36 @@
+# NetVision - Prometheus configuration
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+
+  # ---- Real network devices via snmp_exporter ----
+  # Add your switch / router / server IPs under `targets`.
+  # SNMP community "public", v2c (module if_mib from the exporter's default snmp.yml).
+  - job_name: 'snmp'
+    static_configs:
+      - targets:
+          - 192.168.1.1      # <-- change to your device IP (switch/router)
+    metrics_path: /snmp
+    params:
+      auth: [public_v2]
+      module: [if_mib]
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: snmp_exporter:9116
+
+  # ---- Demo mode: the simulated switch (no hardware needed) ----
+  - job_name: 'snmp-demo'
+    honor_labels: true      # keep instance="demo-switch" set by the simulator
+    static_configs:
+      - targets: ['simulator:9100']
+
+  # ---- NetVision ML service: anomaly scores and forecasts ----
+  - job_name: 'netvision-ml'
+    static_configs:
+      - targets: ['ml:8000']

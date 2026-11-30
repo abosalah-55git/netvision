@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign in — NetVision</title>
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<div class="login-wrap">
+  <div class="login-card">
+    <div class="login-logo">
+      <svg width="42" height="42" viewBox="0 0 34 34">
+        <rect x="1.5" y="1.5" width="31" height="31" rx="9" fill="#0d2233" stroke="#2dd4ee" stroke-width="1.6"/>
+        <path d="M9 22V12l8 7 8-10v13" fill="none" stroke="#2dd4ee" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <div>
+        <div class="brand-name" style="font-size:19px">NetVision</div>
+        <div class="brand-sub">NETWORK INTELLIGENCE</div>
+      </div>
+    </div>
+    <div class="login-sub">Sign in to open the monitoring console. Sessions are issued as signed tokens;
+      viewer accounts are read-only.</div>
+    <form id="f">
+      <div class="field">
+        <label>USERNAME</label>
+        <input id="u" autocomplete="username" autofocus placeholder="admin">
+      </div>
+      <div class="field">
+        <label>PASSWORD</label>
+        <input id="p" type="password" autocomplete="current-password" placeholder="••••••••">
+      </div>
+      <div class="login-error" id="err"></div>
+      <button class="btn-primary" type="submit">Sign in</button>
+    </form>
+    <div class="login-hint">
+      Default accounts — admin: <code>admin / netvision</code> · viewer: <code>viewer / netvision</code><br>
+      Change them with the NV_ADMIN_USER / NV_ADMIN_PASSWORD / NV_VIEWER_USER / NV_VIEWER_PASSWORD
+      variables in docker-compose.yml.
+    </div>
+  </div>
+</div>
+<script>
+document.getElementById("f").addEventListener("submit", async e => {
+  e.preventDefault();
+  const err = document.getElementById("err");
+  err.textContent = "";
+  const r = await fetch("/api/login", {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ username: document.getElementById("u").value,
+                           password: document.getElementById("p").value }),
+  });
+  if (r.ok) { location = "/"; return; }
+  err.textContent = (await r.json()).error || "Sign-in failed";
+});
+</script>
+</body>
+</html>
