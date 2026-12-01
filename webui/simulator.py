@@ -62,6 +62,7 @@ def _load_dataset():
 DATASET = None if os.environ.get("NV_SOURCE", "dataset") == "demo" else _load_dataset()
 NET_PEAK_MBPS = 600.0
 SOURCE = "dataset" if DATASET else "demo"
+SOURCE_TYPE = "REAL_DATASET" if SOURCE == "dataset" else "DEMO"
 # Metrics the recorded dataset does not contain (never invented)
 UNAVAIL = {"mem", "lat", "loss", "tx"} if SOURCE == "dataset" else set()
 
@@ -169,8 +170,9 @@ class Device:
         frac = ns[nj] / max(DATASET["net_peak"][ni], 1.0)
         rx = frac * NET_PEAK_MBPS
         util = min(100.0, frac * 100.0)
-        s = dict(t=i, up=1, cpu=round(cpu, 1), mem=0.0, lat=0.0, loss=0.0,
-                 rx=round(rx, 3), tx=0.0, util=round(util, 1))
+        s = dict(t=i, up=1, cpu=round(cpu, 1), mem=None, lat=None, loss=None,
+                 rx=round(rx, 3), tx=None, util=round(util, 1),
+                 ts=time.time(), source_type=SOURCE_TYPE, live_fields=[])
         self.samples.append(s)
         self.samples = self.samples[-WINDOW:]
         return s
@@ -180,8 +182,9 @@ class Device:
         if SOURCE == "dataset" and not self.offline:
             return self._tick_dataset(i)
         if self.offline:
-            s = dict(t=i, up=0, cpu=0.0, mem=0.0, lat=0.0, loss=0.0,
-                     rx=0.0, tx=0.0, util=0.0)
+            s = dict(t=i, up=0, cpu=None, mem=None, lat=None, loss=None,
+                     rx=None, tx=None, util=None,
+                     ts=time.time(), source_type=SOURCE_TYPE, live_fields=[])
             self.samples.append(s)
             self.samples = self.samples[-WINDOW:]
             return s
@@ -218,7 +221,8 @@ class Device:
 
         s = dict(t=i, up=1, cpu=round(cpu, 1), mem=round(mem, 1),
                  lat=round(lat, 1), loss=round(loss, 2),
-                 rx=round(rx, 1), tx=round(tx, 1), util=round(util, 1))
+                 rx=round(rx, 1), tx=round(tx, 1), util=round(util, 1),
+                 ts=time.time(), source_type=SOURCE_TYPE, live_fields=[])
         self.samples.append(s)
         self.samples = self.samples[-WINDOW:]
         return s
@@ -283,6 +287,8 @@ class Engine:
                 if rule["field"] in UNAVAIL:
                     continue
                 v = s[rule["field"]]
+                if v is None:
+                    continue
                 if v >= rule["crit"]:
                     sev = "critical"
                 elif v >= rule["warn"]:
@@ -549,8 +555,9 @@ class Engine:
             m = min(m, n)
         out = []
         for k in range(-m, 0):
-            out.append(round(sum(d.samples[k][field]
-                                 for d in online), 1))
+            vals = [d.samples[k][field] for d in online
+                    if d.samples[k][field] is not None]
+            out.append(round(sum(vals), 1) if vals else None)
         return out
 
     def device_state(self, d):
@@ -565,20 +572,33 @@ class Engine:
                 worst = "warning"
         return worst
 
+    @staticmethod
+    def _health_penalties(s):
+        parts = []
+        if s["cpu"] is not None:
+            parts.append(max(0, s["cpu"] - 50) * 0.5)
+        if s["mem"] is not None:
+            parts.append(max(0, s["mem"] - 60) * 0.4)
+        if s["lat"] is not None:
+            parts.append(max(0, s["lat"] - 20) * 0.35)
+        if s["loss"] is not None:
+            parts.append(s["loss"] * 4)
+        if s["util"] is not None:
+            parts.append(max(0, s["util"] - 60) * 0.25)
+        return parts
+
     def health(self):
         online = [d for d in self.devices.values() if not d.offline and d.cur]
         if not online:
-            return 0
+            return None
         scores = []
         for d in online:
-            s = d.cur
-            p = 0.0
-            p += max(0, s["cpu"] - 50) * 0.5
-            p += max(0, s["mem"] - 60) * 0.4
-            p += max(0, s["lat"] - 20) * 0.35
-            p += s["loss"] * 4
-            p += max(0, s["util"] - 60) * 0.25
-            scores.append(max(5.0, 100.0 - p))
+            parts = self._health_penalties(d.cur)
+            if not parts:
+                continue
+            scores.append(max(5.0, 100.0 - sum(parts)))
+        if not scores:
+            return None
         return round(sum(scores) / len(scores))
 
     def _sim_time(self, sample_i):
@@ -593,19 +613,19 @@ class Engine:
         open_alerts = [a for a in self.alerts if a["state"] == "open"]
         crit = len([a for a in open_alerts if a["severity"] == "critical"])
         warn = len([a for a in open_alerts if a["severity"] == "warning"])
-        rx = sum(d.cur["rx"] for d in online)
-        tx = sum(d.cur["tx"] for d in online)
+        rx_vals = [d.cur["rx"] for d in online if d.cur["rx"] is not None]
+        tx_vals = [d.cur["tx"] for d in online if d.cur["tx"] is not None]
+        rx = sum(rx_vals) if rx_vals else None
+        tx = sum(tx_vals) if tx_vals else None
         window_up = sum(1 for d in devs for s in d.samples[-60:] if s["up"])
         window_total = sum(len(d.samples[-60:]) for d in devs) or 1
         per_dev_health = []
         for d in online:
-            s = d.cur
-            p = max(0, s["cpu"] - 50) * 0.5 + max(0, s["mem"] - 60) * 0.4 \
-                + max(0, s["lat"] - 20) * 0.35 + s["loss"] * 4 \
-                + max(0, s["util"] - 60) * 0.25
-            per_dev_health.append(dict(name=d.meta["name"],
-                                       score=round(max(5, 100 - p))))
-        per_dev_health.sort(key=lambda x: -x["score"])
+            parts = self._health_penalties(d.cur)
+            score = round(max(5, 100 - sum(parts))) if parts else None
+            per_dev_health.append(dict(name=d.meta["name"], score=score))
+        per_dev_health.sort(key=lambda x: (x["score"] is None,
+                                           -(x["score"] or 0)))
         return dict(
             mode=self.live["mode"],
             updated=time.strftime("%-I:%M:%S %p"),
@@ -614,19 +634,25 @@ class Engine:
             interfaces=sum(3 for _ in online) + 9,
             availability=round(window_up / window_total * 100, 2),
             alerts_open=len(open_alerts), alerts_crit=crit, alerts_warn=warn,
-            rx_gbps=round(rx / 1000, 2), tx_gbps=round(tx / 1000, 2),
-            utilization=round(sum(d.cur["util"] for d in online)
-                              / max(len(online), 1), 1),
+            rx_gbps=round(rx / 1000, 2) if rx is not None else None,
+            tx_gbps=round(tx / 1000, 2) if tx is not None else None,
+            utilization=_avg(online, "util", 1),
             health=self.health(),
             top_devices=per_dev_health[:4],
-            cpu_avg=round(sum(d.cur["cpu"] for d in online)
-                          / max(len(online), 1)),
-            lat_avg=round(sum(d.cur["lat"] for d in online)
-                          / max(len(online), 1)),
+            cpu_avg=_avg(online, "cpu"),
+            lat_avg=_avg(online, "lat"),
             traffic_rx=self.agg_series("rx", 60),
             traffic_tx=self.agg_series("tx", 60),
             alerts=[a for a in self.alerts if a["state"] == "open"][-5:][::-1],
         )
+
+
+def _avg(devices, field, ndigits=None):
+    vals = [d.cur[field] for d in devices if d.cur[field] is not None]
+    if not vals:
+        return None
+    avg = sum(vals) / len(vals)
+    return round(avg, ndigits) if ndigits is not None else round(avg)
 
 
 def _linfit(xs, ys):
