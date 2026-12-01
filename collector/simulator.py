@@ -35,11 +35,14 @@ BASE_RATES = {
 # Gauges (used as ever-growing counters) so the exposed names are exactly
 # ifHCInOctets / ifHCOutOctets, like snmp_exporter. A prometheus_client
 # Counter would append the suffix _total and break every query.
-in_octets = Gauge("ifHCInOctets", "Simulated bytes received (counter-like)", ["instance", "ifName"])
-out_octets = Gauge("ifHCOutOctets", "Simulated bytes sent (counter-like)", ["instance", "ifName"])
+in_octets = Gauge("ifHCInOctets", "Simulated bytes received (counter-like)",
+                  ["instance", "source", "ifName"])
+out_octets = Gauge("ifHCOutOctets", "Simulated bytes sent (counter-like)",
+                   ["instance", "source", "ifName"])
 oper_status = Gauge("ifOperStatus", "Simulated interface status (1=up, 2=down)",
-                    ["instance", "ifName"])
-sys_up = Gauge("sysUpTime", "Simulated device uptime in seconds", ["instance"])
+                    ["instance", "source", "ifName"])
+sys_up = Gauge("sysUpTime", "Simulated device uptime in seconds",
+               ["instance", "source"])
 
 boot_time = time.time()
 
@@ -61,10 +64,13 @@ def tick(interval: float = 10.0) -> None:
             rate *= 6
             print(f"[simulator] anomaly burst on {iface}")
 
-        in_octets.labels(instance=DEVICE, ifName=iface).inc(rate * interval)
-        out_octets.labels(instance=DEVICE, ifName=iface).inc(rate * 0.6 * interval)
-        oper_status.labels(instance=DEVICE, ifName=iface).set(1)
-    sys_up.labels(instance=DEVICE).set(time.time() - boot_time)
+        in_octets.labels(instance=DEVICE, source="DEMO",
+                         ifName=iface).inc(rate * interval)
+        out_octets.labels(instance=DEVICE, source="DEMO",
+                          ifName=iface).inc(rate * 0.6 * interval)
+        oper_status.labels(instance=DEVICE, source="DEMO",
+                           ifName=iface).set(1)
+    sys_up.labels(instance=DEVICE, source="DEMO").set(time.time() - boot_time)
 
 
 def main() -> None:

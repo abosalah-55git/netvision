@@ -116,38 +116,54 @@ def prometheus_scalar(q: str):
 
 
 def bridge_loop():
-    """Poll Prometheus for live SNMP telemetry. Every instance whose name or
-    IP matches an inventory device feeds that device real RX/TX (the GNS3 lab
-    later, the demo switch today). Any fresh sample flips the console to live."""
+    """Poll Prometheus for live SNMP telemetry. Inventory match comes FIRST:
+    nothing about the platform state changes unless at least one RX series
+    maps to a known FLEET device."""
     while True:
         rx_rows = prometheus_query(
-            'sum by (instance) (rate(ifHCInOctets[2m])) * 8')
+            'sum by (instance) (rate(ifHCInOctets{source!="DEMO"}[2m])) * 8')
         tx_rows = prometheus_query(
-            'sum by (instance) (rate(ifHCOutOctets[2m])) * 8')
+            'sum by (instance) (rate(ifHCOutOctets{source!="DEMO"}[2m])) * 8')
         an = prometheus_scalar('netvision_anomaly_detected')
         fc = prometheus_scalar('netvision_forecast_bps')
-        # the bundled demo-switch is a smoke-test target, not lab telemetry:
-        # it never flips the console to LIVE or overrides recorded data
+        # demo-switch is a smoke-test target, not lab telemetry: the source
+        # label filters it at query level; the name filter is a second line.
         rx_rows = [r for r in (rx_rows or []) if r[0] != "demo-switch"]
+        tx_rows = [r for r in (tx_rows or []) if r[0] != "demo-switch"]
         with engine.lock:
-            if rx_rows:
-                tx_map = {inst: v for inst, v in (tx_rows or [])}
+            tx_map = {inst: v for inst, v in tx_rows}
+            # inventory match first: only FLEET devices that have samples
+            matched = []
+            for inst, bps in rx_rows:
+                ip = inst.split(":")[0]
+                dev = next((d for d in engine.devices.values()
+                            if d.meta["ip"] == ip), None)
+                if dev is None or not dev.samples:
+                    continue
+                matched.append((inst, bps, dev))
+            if matched:
+                # no mode/last_sample/totals change before a match exists
                 engine.live.update(mode="live", last_sample=time.time(),
                                    anomaly=int(an or 0),
                                    forecast_bps=fc or 0.0)
-                engine.live["rx_bps"] = sum(v for _, v in rx_rows)
-                engine.live["tx_bps"] = sum(tx_map.values())
-                for inst, bps in rx_rows:
-                    ip = inst.split(":")[0]
-                    dev = next((d for d in engine.devices.values()
-                                if d.meta["ip"] == ip), None)
-                    if dev is None and inst == "demo-switch":
-                        dev = engine.devices.get("core-sw-01")
-                    if dev is not None and dev.samples:
-                        s = dev.samples[-1]
-                        s["rx"] = round(bps / 1e6, 1)
-                        s["tx"] = round(tx_map.get(inst, 0.0) / 1e6, 1)
+                engine.live["rx_bps"] = sum(bps for _, bps, _ in matched)
+                matched_tx = [tx_map[inst] for inst, _, _ in matched
+                              if inst in tx_map]
+                engine.live["tx_bps"] = (sum(matched_tx)
+                                         if matched_tx else None)
+                for inst, bps, dev in matched:
+                    s = dev.samples[-1]
+                    s["rx"] = round(bps / 1e6, 1)
+                    s["ts"] = time.time()
+                    if inst in tx_map:
+                        s["tx"] = round(tx_map[inst] / 1e6, 1)
+                        s["live_fields"] = ["rx", "tx"]
+                    else:
+                        s["tx"] = None
+                        s["live_fields"] = ["rx"]
+                    s["source_type"] = "LIVE"
             else:
+                # no matching row at all: state untouched, only timeout check
                 stale = (engine.live["last_sample"] is None
                          or time.time() - engine.live["last_sample"] > 300)
                 if stale:
@@ -289,6 +305,8 @@ async def api_devices(request: Request):
                 state=engine.device_state(d),
                 cpu=s.get("cpu", 0), mem=s.get("mem", 0),
                 lat=s.get("lat", 0), rx=s.get("rx", 0),
+                ts=s.get("ts"), source_type=s.get("source_type"),
+                live_fields=s.get("live_fields"),
                 live=bool(d.meta.get("live"))
                 and engine.live["mode"] == "live"))
         return dict(mode=engine.live["mode"], devices=out)
