@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { api } from "../api";
 import { Icon } from "../icons";
-import { fmtMbps, MODEI, S, usePoller } from "../util";
+import { fmtMbps, na, MODEI, S, usePoller } from "../util";
 import { DonutLight } from "../components/Donut";
 
 const RTABS = ["availability", "performance", "traffic", "anomalies", "incidents", "predictive"];
@@ -63,7 +63,7 @@ export default function Reports({ user }) {
           <div className="p-stat"><div className="l">DEVICES</div><div className="v">{d.devices}</div></div>
           <div className="p-stat"><div className="l">ONLINE</div><div className="v">{d.online}</div></div>
           <div className="p-stat"><div className="l">AVAILABILITY</div><div className="v">{d.availability}%</div></div>
-          <div className="p-stat"><div className="l">HEALTH SCORE</div><div className="v">{d.health}</div></div>
+          <div className="p-stat"><div className="l">HEALTH SCORE</div><div className="v">{na(d.health)}</div></div>
           <div className="p-stat"><div className="l">OPEN ALERTS</div><div className="v">{d.open_alerts}</div></div>
           <div className="p-stat"><div className="l">ANOMALIES</div><div className="v">{d.anomalies}</div></div>
         </div>
@@ -88,7 +88,7 @@ export default function Reports({ user }) {
             <b>Average load per device over the window</b>
             <div className="tbl-scroll"><table>
               <thead><tr><th>DEVICE</th><th>CPU %</th><th>MEMORY %</th><th>LATENCY ms</th><th>LOSS %</th></tr></thead>
-              <tbody>{d.rows.map(r => <tr key={r.name}><td>{r.name}</td><td>{r.cpu}</td><td>{r.mem}</td><td>{r.lat}</td><td>{r.loss}</td></tr>)}</tbody>
+              <tbody>{d.rows.map(r => <tr key={r.name}><td>{r.name}</td><td>{na(r.cpu)}</td><td>{na(r.mem)}</td><td>{na(r.lat)}</td><td>{na(r.loss)}</td></tr>)}</tbody>
             </table></div>
           </>
         )}
@@ -97,7 +97,7 @@ export default function Reports({ user }) {
             <b>Average and peak throughput per device</b>
             <div className="tbl-scroll"><table>
               <thead><tr><th>DEVICE</th><th>RX AVG Mbps</th><th>TX AVG Mbps</th><th>RX PEAK Mbps</th><th>UTIL AVG %</th></tr></thead>
-              <tbody>{d.rows.map(r => <tr key={r.name}><td>{r.name}</td><td>{r.rx}</td><td>{r.tx}</td><td>{r.peak}</td><td>{r.util}</td></tr>)}</tbody>
+              <tbody>{d.rows.map(r => <tr key={r.name}><td>{r.name}</td><td>{na(r.rx)}</td><td>{na(r.tx)}</td><td>{na(r.peak)}</td><td>{na(r.util)}</td></tr>)}</tbody>
             </table></div>
           </>
         )}
@@ -132,16 +132,16 @@ export default function Reports({ user }) {
         )}
         {d.tab === "predictive" && (
           <>
-            <b>Short-horizon forecast (least squares on {d.forecast.samples} samples)</b>
+            <b>Short-horizon forecast (least squares on {d.forecast.samples} measured samples)</b>
+            <p style={{ fontSize: "12px", color: "#5b6b85" }}>Single forecast at the actual horizon (+{d.forecast.horizon} min). This report does not show several horizons.</p>
             <div className="tbl-scroll"><table>
               <thead><tr><th>HORIZON</th><th>PROJECTED AGGREGATE RX</th><th>95% BAND</th></tr></thead>
               <tbody>
-                <tr><td>+10 min</td><td>{fmtMbps(d.forecast.projected)}</td><td>± {Math.round(d.forecast.band)} Mbps</td></tr>
-                <tr><td>+30 min</td><td>{fmtMbps(d.forecast.projected)}</td><td>± {Math.round(d.forecast.band)} Mbps</td></tr>
+                <tr><td>+{d.forecast.horizon} min</td><td>{fmtMbps(d.forecast.projected)}</td><td>{d.forecast.band == null ? "N/A" : "± " + Math.round(d.forecast.band) + " Mbps"}</td></tr>
               </tbody>
             </table></div>
-            <p style={{ fontSize: "12px", marginTop: "10px", color: "#5b6b85" }}>Growth rate +{d.forecast.growth_mbps_h} Mbps/h ·
-              model fit {d.forecast.model_fit}%</p>
+            <p style={{ fontSize: "12px", marginTop: "10px", color: "#5b6b85" }}>Growth rate {d.forecast.growth_mbps_h == null ? "N/A" : (d.forecast.growth_mbps_h >= 0 ? "+" : "") + d.forecast.growth_mbps_h + " Mbps/h"} ·
+              model fit {na(d.forecast.model_fit, "%")}{d.forecast.status !== "ok" && " · forecast unavailable (insufficient measured data)"}</p>
             <b style={{ display: "block", marginTop: "16px" }}>Device utilization projection</b>
             <div className="tbl-scroll"><table>
               <thead><tr><th>DEVICE</th><th>CURRENT %</th><th>PROJECTED % (+{d.forecast.horizon}m)</th><th>ETA TO 85%</th></tr></thead>

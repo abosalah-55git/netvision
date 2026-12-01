@@ -4,7 +4,9 @@ import { donut, donutLight } from "../charts";
 export function Donut({ pct, color, label, sub }) {
   const ref = useRef(null);
   useEffect(() => {
-    if (ref.current && pct != null) donut(ref.current, pct, color, label, sub);
+    if (!ref.current) return;
+    if (pct != null) donut(ref.current, pct, color, label, sub);
+    else donut(ref.current, 0, "rgba(120,140,180,.25)", "N/A", "NO DATA");
   });
   return <canvas className="chart mt" ref={ref} />;
 }

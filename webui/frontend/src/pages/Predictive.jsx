@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { api } from "../api";
 import { Icon } from "../icons";
-import { fmtMbps, mbpsTick, MODEI, S, usePoller } from "../util";
+import { fmtMbps, mbpsTick, MODEI, na, S, usePoller } from "../util";
 import LineChart from "../components/LineChart";
 
 export default function Predictive() {
@@ -16,11 +16,15 @@ export default function Predictive() {
   }, [horizon]);
   if (!d) return <div className="empty">Loading…</div>;
 
+  const ok = d.status === "ok";
   const measured = d.measured;
   const proj = d.projection;
   const full = measured.slice();
   proj.slice(1).forEach(v => full.push(v));
-  const resid = Math.max(...measured.map((v, i) => Math.abs(v - measured[Math.max(0, i - 1)])), 1);
+  const resid = Math.max(...measured.map((v, i) => {
+    const p = measured[Math.max(0, i - 1)];
+    return v == null || p == null ? 0 : Math.abs(v - p);
+  }), 1);
   const upper = [], lower = [];
   proj.forEach((v, h) => {
     const b = 1.96 * resid * (1 + h / 30) * 0.8;
@@ -36,6 +40,12 @@ export default function Predictive() {
 
   return (
     <>
+      {!ok && (
+        <div className="why-box" style={{ marginBottom: "14px" }}>
+          <b style={{ color: "var(--amber)" }}>Forecast unavailable:</b> only {d.samples} measured
+          points in the last 40 minutes (minimum {d.min_points}, and the latest sample must be
+          measured). No projection is shown.</div>
+      )}
       <div className="card">
         <h3><Icon name="trend"/> Predictive analytics
           <span className={"pill " + MODEI(d.mode).cls} style={{ marginLeft: "auto" }}>{MODEI(d.mode).data}</span></h3>
@@ -51,13 +61,13 @@ export default function Predictive() {
         </div>
         <div className="grid mt g4">
           <div className="kpi"><div className="k-label">GROWTH RATE</div>
-            <div className="k-value" style={{ color: "var(--amber)" }}>{d.growth_mbps_h >= 0 ? "+" : ""}{d.growth_mbps_h} <span style={{ fontSize: "11px" }}>Mbps/h</span></div></div>
+            <div className="k-value" style={{ color: "var(--amber)" }}>{d.growth_mbps_h == null ? "N/A" : (d.growth_mbps_h >= 0 ? "+" : "") + d.growth_mbps_h} <span style={{ fontSize: "11px" }}>Mbps/h</span></div></div>
           <div className="kpi"><div className="k-label">PROJECTED +{d.horizon}M</div>
             <div className="k-value cyan">{fmtMbps(d.projected)}</div></div>
           <div className="kpi"><div className="k-label">SATURATION ETA</div>
-            <div className="k-value green">not in<br/>horizon</div></div>
+            {ok ? <div className="k-value green">not in<br/>horizon</div> : <div className="k-value">N/A</div>}</div>
           <div className="kpi"><div className="k-label">MODEL FIT</div>
-            <div className="k-value purple">{d.model_fit}%</div></div>
+            <div className="k-value purple">{na(d.model_fit, "%")}</div></div>
         </div>
         <div className="sub mt" style={{ fontSize: "11px" }}>
           model: least squares on {d.samples} samples · 1 sample = 1 min
@@ -79,8 +89,8 @@ export default function Predictive() {
           </div>
           <div className="grid mt g4">
             <div className="kpi"><div className="k-label">LAST MEASURED</div><div className="k-value cyan">{fmtMbps(d.last)}</div></div>
-            <div className="kpi"><div className="k-label">TREND (LAST 6 SAMPLES)</div><div className="k-value" style={{ color: "var(--amber)" }}>{d.trend_6 >= 0 ? "+" : ""}{d.trend_6} Mbps</div></div>
-            <div className="kpi"><div className="k-label">BAND WIDTH AT +{d.horizon}M</div><div className="k-value">± {Math.round(d.band)} Mbps</div></div>
+            <div className="kpi"><div className="k-label">TREND (LAST 6 SAMPLES)</div><div className="k-value" style={{ color: "var(--amber)" }}>{d.trend_6 == null ? "N/A" : (d.trend_6 >= 0 ? "+" : "") + d.trend_6 + " Mbps"}</div></div>
+            <div className="kpi"><div className="k-label">BAND WIDTH AT +{d.horizon}M</div><div className="k-value">{d.band == null ? "N/A" : "± " + Math.round(d.band) + " Mbps"}</div></div>
             <div className="kpi"><div className="k-label">SAMPLE WINDOW</div><div className="k-value">{d.samples} × 1 min</div></div>
           </div>
           <div className="why-box mt">The confidence band widens with the horizon, which is the honest
@@ -104,7 +114,9 @@ export default function Predictive() {
               })}
             </div>
             <div className="why-box mt">
-              {worst && worst.projected >= 100
+              {!worst
+                ? <><b style={{ color: "var(--amber)" }}>Time to congestion:</b> not available, no device has enough measured utilization data.</>
+                : worst && worst.projected >= 100
                 ? <><b style={{ color: "var(--red)" }}>Time to congestion:</b> {worst.device_name} crosses its
                     provisioned capacity inside the {d.horizon}-minute horizon at the current growth rate.</>
                 : <><b style={{ color: "var(--cyan)" }}>Time to congestion:</b> aggregate utilization does not cross

@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { api } from "../api";
 import { Icon } from "../icons";
-import { fmtMbps, mbpsTick, MODEI, ModePill, usePoller } from "../util";
+import { fmtMbps, mbpsTick, na, MODEI, ModePill, usePoller } from "../util";
 import LineChart from "../components/LineChart";
 import { Donut } from "../components/Donut";
 
@@ -10,7 +10,10 @@ export default function Overview() {
   usePoller(async () => setD(await api("/api/overview")));
   if (!d) return <div className="empty">Loading…</div>;
 
-  const peakRx = Math.max(...d.traffic_rx, 0), peakTx = Math.max(...d.traffic_tx, 0);
+  const nums = a => a.filter(v => typeof v === "number");
+  const rxN = nums(d.traffic_rx), txN = nums(d.traffic_tx);
+  const peakRx = rxN.length ? Math.max(...rxN) : null;
+  const peakTx = txN.length ? Math.max(...txN) : null;
   return (
     <>
       <div className="banner">
@@ -40,9 +43,9 @@ export default function Overview() {
         <div className="card">
           <h3><Icon name="pulse"/> Live network traffic
             <span style={{ marginLeft: "auto", color: "var(--cyan)", fontSize: "13px" }}>
-              {d.utilization}% <span style={{ color: "var(--muted)", fontSize: "10px" }}>UTILIZATION</span>
+              {na(d.utilization, "%")} <span style={{ color: "var(--muted)", fontSize: "10px" }}>UTILIZATION</span>
             </span></h3>
-          <div className="sub">Aggregate across {d.online} online devices · RX {d.rx_gbps} Gbps / TX {d.tx_gbps} Gbps</div>
+          <div className="sub">Aggregate across {d.online} online devices · RX {na(d.rx_gbps, " Gbps")} / TX {na(d.tx_gbps, " Gbps")}</div>
           <LineChart series={[
             { values: d.traffic_rx, color: "#2dd4ee", fill: true },
             { values: d.traffic_tx, color: "#8b8cf8", fill: true },
@@ -60,18 +63,19 @@ export default function Overview() {
         <div className="card">
           <h3><Icon name="target"/> Network health score</h3>
           <div className="sub">Weighted from CPU, memory, latency, loss and utilization</div>
-          <Donut pct={d.health} color="#34d399" label={String(d.health)} sub="HEALTH"/>
+          <Donut pct={d.health} color="#34d399" label={d.health == null ? "N/A" : String(d.health)} sub="HEALTH"/>
           <div>
             {d.top_devices.map(t => (
               <div key={t.name} style={{ display: "flex", alignItems: "center", gap: "8px", fontSize: "12px", marginTop: "9px" }}>
-                <span className={"state-dot " + (t.score > 80 ? "healthy" : t.score > 60 ? "warning" : "critical")}></span>
-                <span>{t.name}</span><span style={{ marginLeft: "auto", color: "var(--muted)" }}>{t.score}</span>
+                <span className={"state-dot " + (t.score == null ? "offline" : t.score > 80 ? "healthy" : t.score > 60 ? "warning" : "critical")}></span>
+                <span>{t.name}{t.partial ? <> <span className="pill neutral" title="Score built from partial measurements">PARTIAL</span></> : null}</span>
+                <span style={{ marginLeft: "auto", color: "var(--muted)" }}>{na(t.score)}</span>
               </div>
             ))}
           </div>
           <div className="grid mt g2">
-            <div className="kpi"><div className="k-label">CPU LOAD AVG</div><div className="k-value purple">{d.cpu_avg}%</div></div>
-            <div className="kpi"><div className="k-label">AVG LATENCY</div><div className="k-value" style={{ color: "var(--cyan)" }}>{d.lat_avg} ms</div></div>
+            <div className="kpi"><div className="k-label">CPU LOAD AVG</div><div className="k-value purple">{na(d.cpu_avg, "%")}</div></div>
+            <div className="kpi"><div className="k-label">AVG LATENCY</div><div className="k-value" style={{ color: "var(--cyan)" }}>{na(d.lat_avg, " ms")}</div></div>
           </div>
         </div>
       </div>

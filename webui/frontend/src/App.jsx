@@ -90,7 +90,7 @@ export default function App() {
           <div className="ds-head"><span>DATA SOURCE</span><ModePill mode={badges.mode}/></div>
           The console prefers live collector samples. With none, it replays real recorded data
           (REAL DATASET: NAB / AWS CloudWatch CPU and network-in). Memory, latency, packet loss and TX
-          are not in that dataset and read 0.
+          are not in that dataset and show N/A.
         </div>
         <div className="user-chip" title="Log out" onClick={logout}>
           <div className="avatar">{user.username[0].toUpperCase()}</div>
