@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { api } from "../api";
 import { Icon } from "../icons";
-import { fmtMbps, STATE_COLOR, S, usePoller } from "../util";
+import { fmtMbps, na, STATE_COLOR, S, usePoller } from "../util";
 
 const TOPO_POS = {
   "core-rtr-01": [210, 70], "dist-rtr-02": [390, 100], "edge-rtr-03": [570, 70],
@@ -87,9 +87,9 @@ export default function Topology() {
                 </div>
                 <div className="sub">{n.location} · {n.ip}</div>
                 <div className="grid mt g2">
-                  <div className="kpi"><div className="k-label">CPU</div><div className="k-value">{n.cpu}%</div></div>
-                  <div className="kpi"><div className="k-label">MEMORY</div><div className="k-value">{n.mem}%</div></div>
-                  <div className="kpi"><div className="k-label">LATENCY / LOSS</div><div className="k-value">{n.lat} ms / {n.loss}%</div></div>
+                  <div className="kpi"><div className="k-label">CPU</div><div className="k-value">{na(n.cpu, "%")}</div></div>
+                  <div className="kpi"><div className="k-label">MEMORY</div><div className="k-value">{na(n.mem, "%")}</div></div>
+                  <div className="kpi"><div className="k-label">LATENCY / LOSS</div><div className="k-value">{(n.lat == null && n.loss == null) ? "N/A" : na(n.lat, " ms") + " / " + na(n.loss, "%")}</div></div>
                   <div className="kpi"><div className="k-label">RX / TX</div><div className="k-value cyan">{fmtMbps(n.rx)} / {fmtMbps(n.tx)}</div></div>
                 </div>
                 <div className="mt" style={{ fontSize: "12px", color: "var(--muted)" }}>
@@ -106,7 +106,7 @@ export default function Topology() {
           <div className="node-inv mt">
             {d.nodes.map(nd => (
               <div className="inv-row" key={nd.id}><span className={"state-dot " + nd.state}></span>{nd.name}
-                <span className="pct">{Math.round(nd.util)}%</span></div>
+                <span className="pct">{na(nd.util == null ? null : Math.round(nd.util), "%")}</span></div>
             ))}
           </div>
         </div>

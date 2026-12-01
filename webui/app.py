@@ -171,6 +171,17 @@ def bridge_loop():
         time.sleep(15)
 
 
+def _series_avg(d, field, samples, ndigits=1):
+    vals = [s[field] for s in d.samples[-samples:]
+            if s[field] is not None]
+    return round(sum(vals) / len(vals), ndigits) if vals else None
+
+
+def _series_peak(d, field, samples, ndigits=1):
+    vals = [s[field] for s in d.samples[-samples:] if s[field] is not None]
+    return round(max(vals), ndigits) if vals else None
+
+
 # --------------------------------------------------------------- API routes
 @app.post("/api/login")
 async def login(request: Request):
@@ -239,8 +250,9 @@ async def api_monitoring(request: Request, points: int = 60):
         m = min(len(d.samples) for d in online) if online else 0
         m = min(m, points)
         for k in range(-m, 0):
-            vals = [d.samples[k]["util"] for d in online]
-            utils.append(round(sum(vals) / len(vals), 1))
+            vals = [d.samples[k]["util"] for d in online
+                    if d.samples[k]["util"] is not None]
+            utils.append(round(sum(vals) / len(vals), 1) if vals else None)
         rows = []
         for d in online:
             s = d.cur
@@ -248,19 +260,29 @@ async def api_monitoring(request: Request, points: int = 60):
                              if d.meta["type"] in ("Router", "Switch")
                              else "eth0",
                              speed="1G" if d.meta["cap"] <= 1000 else "10G",
-                             state="Congested" if s["util"] >= 85 else "Up",
-                             util=s["util"], rate=round(s["rx"], 1),
+                             state="Congested" if (s["util"] is not None
+                                                   and s["util"] >= 85)
+                             else "Up",
+                             util=s["util"],
+                             rate=(round(s["rx"], 1)
+                                   if s["rx"] is not None else None),
                              errors=0))
-        rows.sort(key=lambda r: -r["util"])
+        rows.sort(key=lambda r: (r["util"] is None, -(r["util"] or 0)))
         fc = engine.forecast(30)
         strip = [dict(name=d.meta["name"], util=d.cur["util"],
-                      rx=round(d.cur["rx"])) for d in
-                 sorted(online, key=lambda x: -x.cur["util"])[:4]]
+                      rx=(round(d.cur["rx"])
+                          if d.cur["rx"] is not None else None))
+                 for d in sorted(
+                     online,
+                     key=lambda x: (x.cur["util"] is None,
+                                    -(x.cur["util"] or 0)))[:4]]
         return dict(mode=engine.live["mode"], strip=strip,
                     rx=rx, tx=tx, util=utils,
-                    rx_now=round(rx[-1] / 1000, 2) if rx else 0,
-                    tx_now=round(tx[-1] / 1000, 2) if tx else 0,
-                    util_now=utils[-1] if utils else 0,
+                    rx_now=(round(rx[-1] / 1000, 2)
+                            if rx and rx[-1] is not None else None),
+                    tx_now=(round(tx[-1] / 1000, 2)
+                            if tx and tx[-1] is not None else None),
+                    util_now=utils[-1] if utils else None,
                     interfaces=rows[:8], forecast=fc,
                     live=engine.live)
 
@@ -277,16 +299,18 @@ async def api_topology(request: Request):
                               type=d.meta["type"],
                               location=d.meta["location"],
                               state=engine.device_state(d),
-                              util=s.get("util", 0),
-                              cpu=s.get("cpu", 0), mem=s.get("mem", 0),
-                              lat=s.get("lat", 0), loss=s.get("loss", 0),
-                              rx=s.get("rx", 0), tx=s.get("tx", 0),
+                              util=s.get("util"),
+                              cpu=s.get("cpu"), mem=s.get("mem"),
+                              lat=s.get("lat"), loss=s.get("loss"),
+                              rx=s.get("rx"), tx=s.get("tx"),
                               protocols=d.meta["protocols"],
                               uplink=d.meta.get("uplink")))
-        links = [dict(a=a, b=b,
-                      util=round((engine.devices[a].cur or {}).get("util", 0)
-                                 if a in engine.devices else 0, 1))
-                 for a, b in LINKS]
+        links = []
+        for a, b in LINKS:
+            u = ((engine.devices[a].cur or {}).get("util")
+                 if a in engine.devices else None)
+            links.append(dict(a=a, b=b,
+                              util=round(u, 1) if u is not None else None))
         return dict(nodes=nodes, links=links)
 
 
@@ -303,8 +327,8 @@ async def api_devices(request: Request):
                 type=d.meta["type"], location=d.meta["location"],
                 protocols=d.meta["protocols"], uplink=d.meta.get("uplink"),
                 state=engine.device_state(d),
-                cpu=s.get("cpu", 0), mem=s.get("mem", 0),
-                lat=s.get("lat", 0), rx=s.get("rx", 0),
+                cpu=s.get("cpu"), mem=s.get("mem"),
+                lat=s.get("lat"), rx=s.get("rx"),
                 ts=s.get("ts"), source_type=s.get("source_type"),
                 live_fields=s.get("live_fields"),
                 live=bool(d.meta.get("live"))
@@ -436,26 +460,18 @@ async def api_reports(request: Request, tab: str = "availability",
         if tab == "performance":
             data["rows"] = [dict(
                 name=d.meta["name"],
-                cpu=round(sum(s["cpu"] for s in d.samples[-samples:])
-                          / max(len(d.samples[-samples:]), 1), 1),
-                mem=round(sum(s["mem"] for s in d.samples[-samples:])
-                          / max(len(d.samples[-samples:]), 1), 1),
-                lat=round(sum(s["lat"] for s in d.samples[-samples:])
-                          / max(len(d.samples[-samples:]), 1), 1),
-                loss=round(sum(s["loss"] for s in d.samples[-samples:])
-                           / max(len(d.samples[-samples:]), 1), 2))
+                cpu=_series_avg(d, "cpu", samples),
+                mem=_series_avg(d, "mem", samples),
+                lat=_series_avg(d, "lat", samples),
+                loss=_series_avg(d, "loss", samples, 2))
                 for d in online]
         elif tab == "traffic":
             data["rows"] = [dict(
                 name=d.meta["name"],
-                rx=round(sum(s["rx"] for s in d.samples[-samples:])
-                         / max(len(d.samples[-samples:]), 1), 1),
-                tx=round(sum(s["tx"] for s in d.samples[-samples:])
-                         / max(len(d.samples[-samples:]), 1), 1),
-                peak=round(max((s["rx"] for s in d.samples[-samples:]),
-                               default=0), 1),
-                util=round(sum(s["util"] for s in d.samples[-samples:])
-                           / max(len(d.samples[-samples:]), 1), 1))
+                rx=_series_avg(d, "rx", samples),
+                tx=_series_avg(d, "tx", samples),
+                peak=_series_peak(d, "rx", samples),
+                util=_series_avg(d, "util", samples))
                 for d in online]
         elif tab == "anomalies":
             data["signals"] = engine.anomalies()

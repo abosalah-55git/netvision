@@ -14,7 +14,9 @@ function ctx2d(canvas, cssH) {
 
 function scaleVals(series) {
   let max = 0;
-  series.forEach(s => s.values.forEach(v => { if (v > max) max = v; }));
+  series.forEach(s => s.values.forEach(v => {
+    if (typeof v === "number" && v > max) max = v;
+  }));
   if (max <= 0) max = 1;
   const mag = Math.pow(10, Math.floor(Math.log10(max)));
   const n = max / mag;
@@ -68,20 +70,35 @@ export function line(canvas, series, opts) {
     if (!s.values.length) return;
     const solidEnd = s.projFrom != null ? s.projFrom : s.values.length - 1;
     if (s.fill) {
+      /* fill each measured run separately; a null ends the run (gap) */
       const grad = c.createLinearGradient(0, padT, 0, h - padB);
       grad.addColorStop(0, s.color + "55");
       grad.addColorStop(1, s.color + "05");
-      c.beginPath();
-      c.moveTo(X(0), Y(0));
-      s.values.slice(0, solidEnd + 1).forEach((v, i) => c.lineTo(X(i), Y(v)));
-      c.lineTo(X(solidEnd), Y(0));
-      c.closePath();
       c.fillStyle = grad;
-      c.fill();
+      let run = [];
+      const flush = () => {
+        if (run.length < 2) { run = []; return; }
+        c.beginPath();
+        c.moveTo(X(run[0][0]), Y(0));
+        run.forEach(([i, v]) => c.lineTo(X(i), Y(v)));
+        c.lineTo(X(run[run.length - 1][0]), Y(0));
+        c.closePath();
+        c.fill();
+        run = [];
+      };
+      s.values.slice(0, solidEnd + 1).forEach((v, i) => {
+        if (v == null) flush(); else run.push([i, v]);
+      });
+      flush();
     }
     c.beginPath();
     c.setLineDash([]);
-    s.values.slice(0, solidEnd + 1).forEach((v, i) => { i ? c.lineTo(X(i), Y(v)) : c.moveTo(X(i), Y(v)); });
+    let pen = false;
+    s.values.slice(0, solidEnd + 1).forEach((v, i) => {
+      if (v == null) { pen = false; return; }
+      pen ? c.lineTo(X(i), Y(v)) : c.moveTo(X(i), Y(v));
+      pen = true;
+    });
     c.strokeStyle = s.color; c.lineWidth = 1.8; c.stroke();
     if (s.projFrom != null && s.projFrom < s.values.length - 1) {
       c.beginPath();

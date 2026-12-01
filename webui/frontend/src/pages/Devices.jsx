@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { api } from "../api";
 import { Icon } from "../icons";
-import { fmtMbps, S, usePoller } from "../util";
+import { fmtMbps, na, S, usePoller } from "../util";
 
 const TYPES = ["All", "Router", "Switch", "Firewall", "Server", "Access Point"];
 const STATES = ["Any state", "Healthy", "Warning", "Critical", "Offline"];
@@ -64,9 +64,9 @@ export default function Devices() {
               <span className="d-loc"> · {x.location}</span>
             </div>
             <div className="dev-metrics">
-              <div className="m"><div className="l">CPU</div><div className="v">{x.cpu}%</div></div>
-              <div className="m"><div className="l">MEM</div><div className="v">{x.mem}%</div></div>
-              <div className="m"><div className="l">LAT</div><div className="v">{x.lat}ms</div></div>
+              <div className="m"><div className="l">CPU</div><div className="v">{na(x.cpu, "%")}</div></div>
+              <div className="m"><div className="l">MEM</div><div className="v">{na(x.mem, "%")}</div></div>
+              <div className="m"><div className="l">LAT</div><div className="v">{na(x.lat, "ms")}</div></div>
               <div className="m"><div className="l">RX</div><div className="v">{fmtMbps(x.rx)}</div></div>
             </div>
             <div className="dev-protos">

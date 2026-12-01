@@ -37,9 +37,13 @@ export const NAV_ICON = {
 };
 
 export function fmtMbps(m) {
+  if (m == null) return "N/A";
   if (m >= 1000) return (m / 1000).toFixed(2) + " Gbps";
   return Math.round(m) + " Mbps";
 }
+
+/* Real 0 stays "0"; only null/undefined becomes N/A */
+export const na = (v, suffix = "") => v == null ? "N/A" : v + suffix;
 
 export const mbpsTick = v =>
   v >= 1000 ? (v / 1000).toFixed(1).replace(/\.0$/, "") + "G" : Math.round(v) + "M";

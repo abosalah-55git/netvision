@@ -28,6 +28,8 @@ import threading
 import time
 
 TICK_SECONDS = 2.0          # one simulated minute every 2 seconds
+MIN_MEASURED = 20           # measured points (of the last 40) needed for a
+                            # per-device trend and for the aggregate forecast
 WINDOW = 180                # samples kept per device (3 simulated hours)
 ANOMALY_Z = 2.8             # warning threshold (Settings: detector config)
 ANOMALY_Z_CRIT = 4.0        # critical threshold
@@ -63,6 +65,10 @@ DATASET = None if os.environ.get("NV_SOURCE", "dataset") == "demo" else _load_da
 NET_PEAK_MBPS = 600.0
 SOURCE = "dataset" if DATASET else "demo"
 SOURCE_TYPE = "REAL_DATASET" if SOURCE == "dataset" else "DEMO"
+# Health score inputs: (sample field, penalty threshold, weight).
+# loss uses threshold 0, so max(0, loss - 0) * 4 == loss * 4 (unchanged math).
+HEALTH_RULES = (("cpu", 50, 0.5), ("mem", 60, 0.4), ("lat", 20, 0.35),
+                ("loss", 0, 4.0), ("util", 60, 0.25))
 # Metrics the recorded dataset does not contain (never invented)
 UNAVAIL = {"mem", "lat", "loss", "tx"} if SOURCE == "dataset" else set()
 
@@ -350,7 +356,16 @@ class Engine:
                 best = None
                 start = max(31, len(hist) - 15)
                 for idx in range(start, len(hist)):
-                    base = hist[max(0, idx - 61):idx][-60:]
+                    if hist[idx] is None:
+                        continue
+                    # baseline = only the contiguous run of measured
+                    # readings after the last gap (None) in the window
+                    base = []
+                    for x in hist[max(0, idx - 61):idx][-60:]:
+                        if x is None:
+                            base = []
+                        else:
+                            base.append(x)
                     if len(base) < 30:
                         continue
                     mean = sum(base) / len(base)
@@ -378,7 +393,8 @@ class Engine:
                     direction="above" if z > 0 else "below",
                     severity=sev,
                     detected_at=self._sim_time(sample_i),
-                    history=[round(x, 2) for x in hist[max(0, idx - 39):idx + 1]],
+                    history=[round(x, 2) if x is not None else None
+                             for x in hist[max(0, idx - 39):idx + 1]],
                     context=self._context(d),
                     why=self._why(label, cur, mean, z),
                 ))
@@ -498,9 +514,16 @@ class Engine:
         utilization projection with time-to-threshold."""
         agg = self.agg_series("rx", 40)
         n = len(agg)
-        xs = list(range(n))
-        slope, intercept, r2, resid = _linfit(xs, agg)
-        last = agg[-1] if agg else 0.0
+        pts = [(i, v) for i, v in enumerate(agg) if v is not None]
+        # enough evidence = MIN_MEASURED measured points AND a measured
+        # latest point; otherwise no forecast is produced (None, never 0)
+        enough = bool(agg) and len(pts) >= MIN_MEASURED and agg[-1] is not None
+        if enough:
+            slope, intercept, r2, resid = _linfit(
+                [i for i, _ in pts], [v for _, v in pts])
+        else:
+            slope = intercept = r2 = resid = 0.0   # not used, not returned
+        last = pts[-1][1] if pts else None
         projections = []
         for h in (10, 20, 30):
             y = slope * (n - 1 + h) + intercept
@@ -513,7 +536,11 @@ class Engine:
             if d.offline or len(d.samples) < 40:
                 continue
             us = d.series("util", 40)
-            s2, b2, _, _ = _linfit(list(range(len(us))), us)
+            upts = [(i, v) for i, v in enumerate(us) if v is not None]
+            if us[-1] is None or len(upts) < MIN_MEASURED:
+                continue
+            s2, b2, _, _ = _linfit([i for i, _ in upts],
+                                   [v for _, v in upts])
             cur = us[-1]
             proj = cur + s2 * horizon
             t85 = None
@@ -532,12 +559,21 @@ class Engine:
         proj_line = []
         for h in range(0, horizon + 1):
             proj_line.append(round(slope * (n - 1 + h) + intercept, 1))
+        if not enough:
+            return dict(
+                status="insufficient_data", min_points=MIN_MEASURED,
+                horizon=horizon, growth_mbps_h=None, projected=None,
+                band=None, model_fit=None, samples=len(pts),
+                last=round(last, 1) if last is not None else None,
+                trend_6=None, measured=measured, projection=[],
+                saturation=sat[:6], aggregate_eta_85=None)
         return dict(
+            status="ok", min_points=MIN_MEASURED,
             horizon=horizon,
             growth_mbps_h=round(growth, 1),
             projected=sel["value"], band=sel["band"],
             model_fit=round(max(0.0, min(1.0, r2)) * 100),
-            samples=n, last=round(last, 1),
+            samples=len(pts), last=round(last, 1),
             trend_6=round(slope * 6, 1),
             measured=measured, projection=proj_line,
             saturation=sat[:6],
@@ -574,18 +610,8 @@ class Engine:
 
     @staticmethod
     def _health_penalties(s):
-        parts = []
-        if s["cpu"] is not None:
-            parts.append(max(0, s["cpu"] - 50) * 0.5)
-        if s["mem"] is not None:
-            parts.append(max(0, s["mem"] - 60) * 0.4)
-        if s["lat"] is not None:
-            parts.append(max(0, s["lat"] - 20) * 0.35)
-        if s["loss"] is not None:
-            parts.append(s["loss"] * 4)
-        if s["util"] is not None:
-            parts.append(max(0, s["util"] - 60) * 0.25)
-        return parts
+        return [max(0, s[f] - thr) * w
+                for f, thr, w in HEALTH_RULES if s[f] is not None]
 
     def health(self):
         online = [d for d in self.devices.values() if not d.offline and d.cur]
@@ -623,7 +649,9 @@ class Engine:
         for d in online:
             parts = self._health_penalties(d.cur)
             score = round(max(5, 100 - sum(parts))) if parts else None
-            per_dev_health.append(dict(name=d.meta["name"], score=score))
+            per_dev_health.append(dict(name=d.meta["name"], score=score,
+                                       partial=len(parts)
+                                       < len(HEALTH_RULES)))
         per_dev_health.sort(key=lambda x: (x["score"] is None,
                                            -(x["score"] or 0)))
         return dict(
