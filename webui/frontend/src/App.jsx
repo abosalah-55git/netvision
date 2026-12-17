@@ -56,9 +56,13 @@ export default function App() {
 
   const Page = PAGES[route];
   const logout = async () => {
-    if (window.confirm("Log out of NetVision?")) {
-      await fetch("/api/logout", { method: "POST" });
+    if (!window.confirm("Sign out of NetVision?")) return;
+    try {
+      const r = await fetch("/api/logout", { method: "POST" });
+      if (!r.ok) throw new Error("sign-out failed");
       window.location = "/login";
+    } catch (e) {
+      window.alert("Sign-out failed. Check the connection and try again.");
     }
   };
 
@@ -92,7 +96,7 @@ export default function App() {
           (REAL DATASET: NAB / AWS CloudWatch CPU and network-in). Memory, latency, packet loss and TX
           are not in that dataset and show N/A.
         </div>
-        <div className="user-chip" title="Log out" onClick={logout}>
+        <div className="user-chip" title="Sign out" onClick={logout}>
           <div className="avatar">{user.username[0].toUpperCase()}</div>
           <div>
             <div className="u-name">{user.username}</div>
@@ -122,6 +126,10 @@ export default function App() {
               <path d="M18 9a6 6 0 10-12 0c0 6-2.5 7-2.5 7h17S18 15 18 9z"/><path d="M10 20a2.2 2.2 0 004 0"/>
             </svg>
             <span className="n">{badges.critical || badges.unresolved || ""}</span>
+          </button>
+          <button className="signout-btn" title="Sign out" aria-label="Sign out"
+                  onClick={logout}>
+            <Icon name="logout"/><span>Sign out</span>
           </button>
         </div>
         <div className="page"><Page key={route} user={user}/></div>

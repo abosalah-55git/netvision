@@ -100,6 +100,12 @@ button { font-family: inherit; }
   display: inline-flex; align-items: center; justify-content: center; }
 .icon-btn .n { position: absolute; top: -4px; right: -4px; background: var(--red);
   color: #fff; font-size: 9px; border-radius: 999px; padding: 1px 5px; }
+.signout-btn { display: inline-flex; align-items: center; gap: 7px; height: 34px;
+  flex: none; padding: 0 13px; border-radius: 999px;
+  border: 1px solid var(--border); background: var(--panel); color: var(--muted);
+  font: inherit; font-size: 12.5px; cursor: pointer; white-space: nowrap; }
+.signout-btn:hover { background: #0d1830; color: var(--text); }
+.signout-btn svg { width: 15px; height: 15px; flex: none; }
 
 .page { padding: 22px 26px 40px; }
 .page-title svg { width: 19px; height: 19px; vertical-align: -3px; }
@@ -337,6 +343,8 @@ ol.steps { margin-left: 18px; color: #9fb0ca; font-size: 12px; line-height: 1.9;
 
 /* phones */
 @media (max-width: 640px) {
+  .signout-btn { width: 34px; padding: 0; justify-content: center; }
+  .signout-btn span { display: none; }
   .stat-grid { grid-template-columns: repeat(2, 1fr); }
   .dev-grid { grid-template-columns: 1fr; }
   .dev-metrics { grid-template-columns: repeat(2, 1fr); }

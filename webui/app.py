@@ -20,6 +20,7 @@ import hashlib
 import hmac
 import json
 import os
+import secrets
 import threading
 import time
 import urllib.parse
@@ -43,6 +44,8 @@ USERS = {
 }
 PROMETHEUS_URL = os.getenv("PROMETHEUS_URL", "http://prometheus:9090")
 TOKEN_TTL = 12 * 3600
+REVOKED = {}            # token signature -> expiry, filled by /api/logout
+REVOKED_LOCK = threading.Lock()
 
 engine = Engine()
 app = FastAPI(title="NetVision Console", docs_url=None, redoc_url=None,
@@ -58,11 +61,32 @@ def make_token(username: str, role: str) -> str:
     header = _b64(json.dumps({"alg": "HS256", "typ": "JWT"}).encode())
     payload = _b64(json.dumps(
         {"sub": username, "role": role,
+         "jti": secrets.token_hex(8),
          "exp": int(time.time()) + TOKEN_TTL}).encode())
     sig = _b64(hmac.new(SECRET.encode(),
                         f"{header}.{payload}".encode(),
                         hashlib.sha256).digest())
     return f"{header}.{payload}.{sig}"
+
+
+def _sig(token: str) -> str:
+    parts = token.split(".")
+    return parts[2] if len(parts) == 3 else ""
+
+
+def _revoke(token: str, exp: int) -> None:
+    """End a session server-side: the token stops working even if replayed."""
+    now = time.time()
+    with REVOKED_LOCK:
+        for s, e in list(REVOKED.items()):
+            if e < now:
+                del REVOKED[s]
+        REVOKED[_sig(token)] = exp
+
+
+def _is_revoked(sig: str) -> bool:
+    with REVOKED_LOCK:
+        return sig in REVOKED
 
 
 def read_token(token: str):
@@ -72,6 +96,8 @@ def read_token(token: str):
                              f"{header}.{payload}".encode(),
                              hashlib.sha256).digest())
         if not hmac.compare_digest(sig, good):
+            return None
+        if _is_revoked(sig):
             return None
         data = json.loads(base64.urlsafe_b64decode(payload + "=="))
         if data.get("exp", 0) < time.time():
@@ -215,7 +241,12 @@ async def dev_login(u: str = "", p: str = ""):
 
 
 @app.post("/api/logout")
-async def logout():
+async def logout(request: Request):
+    """Clear the cookie and revoke the token it carried."""
+    token = request.cookies.get("nv_token", "")
+    data = read_token(token) if token else None
+    if data:
+        _revoke(token, int(data.get("exp", 0)))
     resp = JSONResponse({"ok": True})
     resp.delete_cookie("nv_token")
     return resp

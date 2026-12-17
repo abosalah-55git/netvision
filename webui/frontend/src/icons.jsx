@@ -15,6 +15,7 @@ export const ICONS = {
   gear: <svg viewBox="0 0 24 24" {...P}><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.5 4.5l2.2 2.2M17.3 17.3l2.2 2.2M19.5 4.5l-2.2 2.2M6.7 17.3l-2.2 2.2"/></svg>,
   wifi: <svg viewBox="0 0 24 24" {...P}><path d="M2 9a15 15 0 0120 0M5.5 12.5a10 10 0 0113 0M9 16a5 5 0 016 0"/><circle cx="12" cy="19" r="1.2" fill="currentColor"/></svg>,
   shield: <svg viewBox="0 0 24 24" {...P}><path d="M12 2l8 3v6c0 5-3.5 9.5-8 11-4.5-1.5-8-6-8-11V5z"/></svg>,
+  logout: <svg viewBox="0 0 24 24" {...P}><path d="M14 4h4a2 2 0 012 2v12a2 2 0 01-2 2h-4"/><path d="M9 8l-4 4 4 4"/><path d="M5 12h9"/></svg>,
 };
 
 export function Icon({ name }) {
